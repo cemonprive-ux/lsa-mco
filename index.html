@@ -189,7 +189,7 @@ const GK=[
 {g:'Vidéos',k:'vid',t:'GB vs UK',h:'general-knowledge-mco.html#gb-uk'},
 {g:'Podcasts',k:'pod',t:'Fifty States',h:'general-knowledge-mco.html#fifty-states'},
 /* Articles : ajouter ici les articles au format {g:'Articles',k:'art',t:'Titre',d:'Description',h:'adresse'} */
-{g:'Articles',k:'art',t:'Midterms 2026: Who Will Control Congress?',h:'midterms-2026.html'}];
+{g:'Articles',k:'art',t:'Midterms 2026: Democrats Take Control of Congress',h:'midterms-2026.html'}];
 const ALL=[...PH.map(x=>({...x,ct:'Phonologie'})),...CR.map(x=>({...x,ct:'Compte rendu'})),...VI.map(x=>({...x,ct:'Vidéo'})),...VO.map(x=>({...x,ct:'Vocabulaire'})),...TS.map(x=>({...x,ct:'Tests'})),...GK.map(x=>({...x,ct:'General Knowledge'}))];
 const TABS=[['home','Accueil','home'],['phonologie','Phonologie','pod'],['cr','Compte rendu','ess'],['video','Vidéo','vid'],['vocabulaire','Vocabulaire','voc'],['tests','Tests','test']];
 const route=()=>(location.hash.slice(1)||'home').split('/');
