@@ -41,11 +41,18 @@ h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;font-weight:700}
 .hello{background:linear-gradient(135deg,var(--navy) 0%,#243260 60%,var(--blue) 135%);border-radius:14px;padding:14px 16px;color:#fff;border-bottom:3px solid var(--accent)}
 .hello h1{font-size:24px}
 .hello p{color:rgba(255,255,255,.85);margin-top:8px;font-size:15px}
-.resume{display:flex;align-items:center;gap:12px;margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 12px;color:#fff;min-height:44px}
-.resume:hover{color:#fff;background:rgba(255,255,255,.16)}
-.resume small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
-.resume b{font-weight:600;font-size:15px}
-.resume .g{flex:1;min-width:0}
+.folds{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.fold{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.fold>summary,a.fold{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;cursor:pointer;color:var(--navy);border-radius:12px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:hover,a.fold:hover{color:var(--navy);background:rgba(45,95,166,.05)}
+.fold .ft{flex:1;min-width:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.fold .fn{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.fold .chev{display:flex;color:var(--blue);transition:transform .2s ease}
+details.fold[open] .chev{transform:rotate(90deg)}
+details.fold[open]>summary{border-bottom:1px solid var(--border);border-radius:12px 12px 0 0}
+.fold>.res{padding:10px}
+@media(prefers-reduced-motion:reduce){.fold .chev{transition:none}}
 /* chapter list */
 .chs{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .ch{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px 8px 8px;color:var(--text);box-shadow:var(--shadow);transition:.2s}
@@ -117,7 +124,6 @@ main{padding:34px 40px 40px}
 .hello h1{font-size:clamp(1.6rem,5vw,2.4rem)}
 .sec{margin:26px 0 12px}
 .hello p{font-size:17px;max-width:640px}
-.resume{max-width:460px}
 .chs{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .ch{grid-template-columns:minmax(0,1fr);padding:0;overflow:hidden;align-items:stretch;gap:0}
 .ch .im{width:100%;height:140px;border-radius:0}
@@ -134,7 +140,7 @@ main{padding:34px 40px 40px}
 @media(max-width:430px){.tabs a{font-size:9.5px;letter-spacing:-.1px;white-space:normal;text-align:center;line-height:1.05;justify-content:flex-start;padding:8px 1px 0;gap:2px}}
 @media(max-width:380px){.tabs a{font-size:9px}main{padding-left:12px;padding-right:12px}}
 </style>
-<script src="assets/app-nav.js?v=2026-10-23.1"></script>
+<script src="assets/app-nav.js?v=2026-11-29.1"></script>
 </head>
 <body>
 <div class="app">
@@ -161,10 +167,11 @@ pod:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14
 ppl:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
 test:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/>',
 leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>',
+gram:'<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
 arr:'<path d="M9 6l6 6-6 6"/>',left:'<path d="M15 18l-6-6 6-6"/>',play:'<path d="M5 12h14M13 6l6 6-6 6"/>'
 };
 const ic=(n,s=20,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-const T={cr:'Compte rendu',ph:'Phonologie',voc:'Vocabulaire',vid:'Vidéo',pod:'Podcast',art:'Article',tests:'Test'};
+const T={cr:'Compte rendu',ph:'Phonologie',voc:'Vocabulaire',vid:'Vidéo',pod:'Podcast',art:'Article',tests:'Test',gr:'Grammaire'};
 const PH=[
 {k:'ph',t:"M2-Phonologie : mode d'emploi",d:"Présentation sonore du code couleur : les 18 sons voyelles, avec exemples à écouter.",h:'M2%20-%20Phonologie%20Code%20Couleur%20-%20presentation.html'},
 {k:'ph',t:'M2-Phonologie code couleur',d:"Code couleur des sons voyelles accentués, vocabulaire de l'entreprise et du monde du travail.",h:'m2-phonologie-code-couleur.html?v=2026-10-23.1'},
@@ -176,6 +183,8 @@ const CR=[
 const VI=[];
 const VO=[
 {k:'voc',t:'M5-Connecteurs logiques',d:'61 connecteurs logiques, cours PDF, flashcards, QCM en contexte et phrases à compléter.',h:'connecteurs-logiques-vocabulaire-mco.html'}];
+/* Grammaire : ajouter ici les leçons et exercices au format {k:'gr',t:'Titre',d:'Description',h:'adresse'} */
+const GR=[];
 const TE=[
 /* Tests : ajouter ici les tests, au format {k:'tests',t:'Titre',d:'Description',h:'adresse',from:'date ISO avec décalage'} ; « from » = date et heure d'apparition (facultatif) */
 ];
@@ -185,25 +194,29 @@ const GK=[
 {g:'Podcasts',k:'pod',t:'Fifty States',h:'general-knowledge-mco.html#fifty-states'},
 /* Articles : ajouter ici les articles au format {g:'Articles',k:'art',t:'Titre',d:'Description',h:'adresse'} */
 {g:'Articles',k:'art',t:'Midterms 2026: Democrats Take Control of Congress',h:'midterms-2026.html'}];
-const ALL=[...PH.map(x=>({...x,ct:'Phonologie'})),...CR.map(x=>({...x,ct:'Compte rendu'})),...VI.map(x=>({...x,ct:'Vidéo'})),...VO.map(x=>({...x,ct:'Vocabulaire'})),...TS.map(x=>({...x,ct:'Tests'})),...GK.map(x=>({...x,ct:'General Knowledge'}))];
-const TABS=[['home','Accueil','home'],['phonologie','Phonologie','pod'],['cr','Compte rendu','ess'],['video','Vidéo','vid'],['vocabulaire','Vocabulaire','voc'],['tests','Tests','test']];
+const ALL=[...PH.map(x=>({...x,ct:'Phonologie'})),...CR.map(x=>({...x,ct:'Compte rendu'})),...VI.map(x=>({...x,ct:'Vidéo'})),...VO.map(x=>({...x,ct:'Connecteurs logiques'})),...GR.map(x=>({...x,ct:'Grammaire'})),...TS.map(x=>({...x,ct:'Tests'})),...GK.map(x=>({...x,ct:'General Knowledge'}))];
+const TABS=[['home','Accueil','home'],['phonologie','Phonologie','pod'],['cr','Compte rendu','ess'],['video','Vidéo','vid'],['grammaire','Grammaire','gram'],['tests','Tests','test']];
 const route=()=>(location.hash.slice(1)||'home').split('/');
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-t]');if(a)try{localStorage.setItem('mco-last',JSON.stringify({t:a.dataset.t,h:a.getAttribute('href')}))}catch(_){}});
-const cls={cr:'ess',ph:'sum',voc:'voc',vid:'vid',pod:'vid',art:'ess',tests:'sum'},ico={cr:'ess',ph:'pod',voc:'voc',vid:'vid',pod:'pod',art:'read',tests:'test'};
-const row=x=>`<a class="r" href="${x.h}" data-t="${x.t.replace(/"/g,'&quot;')}"><span class="ic ${cls[x.k]}">${ic(ico[x.k],19)}</span><span><small>${T[x.k]}</small><b>${x.t}</b>${x.d?`<em class="dsc">${x.d}</em>`:''}</span><span class="ar">${ic('arr',18,2.4)}</span></a>`;
-const block=(id,title,n,items)=>`<div class="sec"><h2>${title}</h2><a href="#${id}">${n}</a></div><div class="res gridres compact">${items.map(row).join('')}</div>`;
+const cls={cr:'ess',ph:'sum',voc:'voc',vid:'vid',pod:'vid',art:'ess',tests:'sum',gr:'read'},ico={cr:'ess',ph:'pod',voc:'voc',vid:'vid',pod:'pod',art:'read',tests:'test',gr:'gram'};
+const row=x=>`<a class="r" href="${x.h}"><span class="ic ${cls[x.k]}">${ic(ico[x.k],19)}</span><span><small>${T[x.k]}</small><b>${x.t}</b>${x.d?`<em class="dsc">${x.d}</em>`:''}</span><span class="ar">${ic('arr',18,2.4)}</span></a>`;
+/* Accueil : menus dépliants (état mémorisé pendant la session) */
+const SK='mco-open',opened=()=>{try{return JSON.parse(sessionStorage.getItem(SK))||[]}catch(_){return[]}};
+const nb=n=>n+(n>1?' fiches':' fiche');
+const fold=(id,title,items)=>`<details class="fold" data-id="${id}"${opened().includes(id)?' open':''}><summary><span class="ft">${title}</span><span class="fn">${nb(items.length)}</span><span class="chev">${ic('arr',18,2.4)}</span></summary><div class="res gridres compact">${items.map(row).join('')}</div></details>`;
+const link=(id,title,n)=>`<a class="fold" href="#${id}"><span class="ft">${title}</span><span class="fn">${n}</span><span class="chev">${ic('arr',18,2.4)}</span></a>`;
+function folds(){document.querySelectorAll('details.fold').forEach(d=>d.addEventListener('toggle',()=>{try{sessionStorage.setItem(SK,JSON.stringify([...document.querySelectorAll('details.fold[open]')].map(x=>x.dataset.id)))}catch(_){}}))}
 const foot=`<footer class="foot"><img class="l" src="assets/lsa-logo.png" alt="Logo LSA"><span>Lycée Sidoine Apollinaire · Mme Huet</span><div class="visit-count" id="visitCount"></div></footer>`;
 const V={
-home(){let l=null;try{l=JSON.parse(localStorage.getItem('mco-last'))}catch(_){}
-return `<section class="hello"><h1>BTS MCO <span>Toolbox</span></h1>${l?`<a class="resume" href="${l.h}"><span class="g"><small>Reprendre</small><b>${l.t}</b></span>${ic('play',20,2.4)}</a>`:''}</section>
-${block('phonologie','M2-Phonologie','3 fiches',PH)}${block('cr','M3-Le CR pas à pas','2 fiches',CR)}${VI.length?block('video','M4 - La vidéo type CCF',VI.length+(VI.length>1?' fiches':' fiche'),VI):`<div class="sec"><h2>M4 - La vidéo type CCF</h2><a href="#video">Ouvrir</a></div>`}${block('vocabulaire','M5-Vocabulaire','1 fiche',VO)}
+home(){return `<section class="hello"><h1>BTS MCO <span>Toolbox</span></h1></section>
+<div class="folds">${fold('phonologie','M2 – Phonologie',PH)}${fold('cr','M3 – Le CR pas à pas',CR)}${VI.length?fold('video','M4 – La vidéo type CCF',VI):link('video','M4 – La vidéo type CCF','Bientôt')}${fold('vocabulaire','M5 – Connecteurs logiques',VO)}</div>
 <div class="sec"><h2>Aussi</h2></div><div class="tiles">
 <a class="tile" href="#culture"><span class="ic">${ic('globe')}</span><b>General Knowledge</b></a>
 <a class="tile" href="https://1cours1bot.fr" target="_blank" rel="noopener"><span class="ic bot"><img src="assets/1cours1bot-logo.png" alt=""></span><b>1cours1bot</b></a></div>`},
-phonologie(){return `<h1>M2-Phonologie</h1><p class="lead">Le code couleur des sons voyelles et l'entraînement à la prononciation avec retour de l'IA.</p><div class="res" style="margin-top:16px">${PH.map(row).join('')}</div>`},
-cr(){return `<h1>M3-Le CR pas à pas</h1><p class="lead">Entraînements guidés pour rédiger en français le compte rendu d'un article de presse anglais.</p><div class="res" style="margin-top:16px">${CR.map(row).join('')}</div>`},
-video(){return `<h1>M4 - La vidéo type CCF</h1><p class="lead">Entraînements guidés pour réussir l'épreuve de CO du CCF.</p>${VI.length?`<div class="res" style="margin-top:16px">${VI.map(row).join('')}</div>`:'<p class="empty" style="margin-top:16px">Les entraînements seront bientôt disponibles.</p>'}`},
-vocabulaire(){return `<h1>M5-Vocabulaire</h1><p class="lead">Cours PDF, flashcards, QCM en contexte et phrases à compléter.</p><div class="res" style="margin-top:16px">${VO.map(row).join('')}</div>`},
+phonologie(){return `<h1>M2 – Phonologie</h1><p class="lead">Le code couleur des sons voyelles et l'entraînement à la prononciation avec retour de l'IA.</p><div class="res" style="margin-top:16px">${PH.map(row).join('')}</div>`},
+cr(){return `<h1>M3 – Le CR pas à pas</h1><p class="lead">Entraînements guidés pour rédiger en français le compte rendu d'un article de presse anglais.</p><div class="res" style="margin-top:16px">${CR.map(row).join('')}</div>`},
+video(){return `<h1>M4 – La vidéo type CCF</h1><p class="lead">Entraînements guidés pour réussir l'épreuve de CO du CCF.</p>${VI.length?`<div class="res" style="margin-top:16px">${VI.map(row).join('')}</div>`:'<p class="empty" style="margin-top:16px">Les entraînements seront bientôt disponibles.</p>'}`},
+vocabulaire(){return `<h1>M5 – Connecteurs logiques</h1><p class="lead">Cours PDF, flashcards, QCM en contexte et phrases à compléter.</p><div class="res" style="margin-top:16px">${VO.map(row).join('')}</div>`},
+grammaire(){return `<h1>Grammaire</h1><p class="lead">Leçons et exercices de grammaire.</p>${GR.length?`<div class="res" style="margin-top:16px">${GR.map(row).join('')}</div>`:'<p class="empty" style="margin-top:16px">Les ressources de grammaire seront bientôt disponibles.</p>'}`},
 culture(){const gs=[...new Set(GK.map(x=>x.g))];return `<h1>General Knowledge</h1>${gs.map(g=>`<div class="sec"><h2>${g}</h2></div><div class="res gridres">${GK.filter(x=>x.g===g).map(row).join('')}</div>`).join('')}`},
 tests(){return `<h1>Tests</h1><p class="lead">Tests d'entraînement et d'évaluation.</p>${TS.length?`<div class="res" style="margin-top:16px">${TS.map(row).join('')}</div>`:'<p class="empty" style="margin-top:16px">Les tests seront bientôt disponibles.</p>'}`},
 recherche(){return `<h1>Recherche</h1><label class="sbox" style="margin-top:16px">${ic('search')}<input id="q" type="search" placeholder="Phonologie, compte rendu, connecteurs…" autocomplete="off"></label><div id="out" class="res" style="margin-top:14px"></div>`}
@@ -219,7 +232,7 @@ function search(){const q=document.getElementById('q'),o=document.getElementById
 q.addEventListener('input',()=>{const v=n(q.value.trim());if(!v){o.innerHTML='';return}const r=ALL.filter(x=>n(x.t+' '+(x.d||'')+' '+x.ct+' '+T[x.k]).includes(v));
 o.innerHTML=r.length?r.map(row).join(''):'<p class="empty">Aucune ressource ne correspond à votre recherche.</p>'});q.focus();}
 function render(){const [v]=route();chrome(v);
-document.getElementById('view').innerHTML=(V[v]||V.home)()+foot;window.scrollTo(0,0);if(v==='recherche')search();
+document.getElementById('view').innerHTML=(V[v]||V.home)()+foot;window.scrollTo(0,0);if(v==='recherche')search();if(!V[v]||v==='home')folds();
 const k=(location.pathname.split('/').pop()||'index').replace('.html','');const e=document.getElementById('visitCount');if(e)e.innerHTML='<img src="https://api.visitorbadge.io/api/visitors?path=lsa-mco-'+encodeURIComponent(k)+'&label=Visites&countColor=%23f5b60f&labelColor=%230f1a33&style=flat-square" alt="compteur de visites">';}
 addEventListener('hashchange',render);render();
 (function(){const t=document.getElementById('top');const f=()=>{const y=window.scrollY||0;t.classList.toggle('sm',y>(t.classList.contains('sm')?8:24))};addEventListener('scroll',f,{passive:true});f()})();
