@@ -1,4 +1,4 @@
 {
- "version": "2026-12-15.1",
- "note": "Coach de grammaire : couleurs du mode nuit corrigées pour que tous les textes restent bien lisibles."
+ "version": "2026-12-24.1",
+ "note": "Accès personnel : chaque étudiant se connecte désormais avec son nom et un code à 4 chiffres qu'il crée lui-même."
 }
