@@ -1,0 +1,14 @@
+# Déploiement du Worker d'accès : `npx wrangler deploy` depuis ce dossier (après `npx wrangler login`).
+# Les secrets ADMIN_PASSWORD et HASH_SECRET restent ceux de Cloudflare : ne rien y écrire.
+name = "lsa-mco-acces"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "*"
+APP_URL = "https://cemonprive-ux.github.io/lsa-mco/index.html"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lsa-mco-acces"
+database_id = "e1f82e8f-b18b-4869-ba3d-718ca53d396d"

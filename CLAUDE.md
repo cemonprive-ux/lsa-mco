@@ -40,3 +40,9 @@ Cloudflare, jamais dans le dépôt. Toute nouvelle page HTML du site doit inclur
 catégorie (`ct`) de la ressource cliquée dans `ALL` de l'accueil, mémorisée dans `sessionStorage` (clé `lsa-rub`).
 La base D1 a une colonne `consultations.rubrique` ; la console (onglet Journaux) affiche le temps par élève et par
 rubrique et l'export Excel a une feuille « Temps par rubrique ».
+
+## Tests en ligne : module du Worker d'accès (31/12/2026)
+
+Les tests notés (vocabulaire, compréhension orale) des classes TS1MCO1 et TS1MCO2 ne créent plus de Worker ni de base : ce sont des données du
+Worker `lsa-mco-acces` (`worker-acces/tests.js`, console `/prof/tests`, page élève `test.html?id=…`). Voir `worker-acces/TESTS.md`.
+Ne jamais mettre de questions, réponses, codes ou listes d'étudiants dans ce dépôt public.

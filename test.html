@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex, nofollow">
+<title>Test en ligne</title>
+<script src="assets/auth-gate.js?v=3"></script>
+<script src="assets/surveillance.js?v=1"></script>
+<style>
+:root{
+  color-scheme:light dark;
+  --blue:#007aff; --blue-d:#0a63cc; --green:#34c759; --green-d:#248a3d; --red:#ff3b30; --orange:#ff9500;
+  --ink:#000; --muted:#6c6c70; --line:rgba(60,60,67,.18); --bg:#f2f2f7; --card:#fff; --fill:rgba(120,120,128,.12);
+  --glass:rgba(249,249,249,.82);
+  --navy:#000; --acc:#007aff; --accbg:rgba(0,122,255,.10); --ok:#248a3d; --okbg:rgba(52,199,89,.16); --warn:#b25e00; --warnbg:rgba(255,149,0,.16);
+}
+@media (prefers-color-scheme:dark){
+  :root{--blue:#0a84ff;--blue-d:#409cff;--green:#30d158;--green-d:#32d74b;--red:#ff453a;--orange:#ff9f0a;
+    --ink:#fff;--muted:#98989f;--line:rgba(84,84,88,.55);--bg:#000;--card:#1c1c1e;--fill:rgba(120,120,128,.24);--glass:rgba(28,28,30,.82);
+    --navy:#fff;--acc:#0a84ff;--accbg:rgba(10,132,255,.20);--ok:#32d74b;--okbg:rgba(48,209,88,.18);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.18)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* ---------- Barre supérieure (verre dépoli, style iOS) ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);padding-top:env(safe-area-inset-top);border-bottom:.5px solid var(--line)}
+header.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;max-width:640px;margin:0 auto}
+.ttl{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right{display:flex;align-items:center;gap:10px;flex:none}
+#counter{font-size:15px;color:var(--muted);white-space:nowrap}
+.mini{font:inherit;font-size:13px;background:var(--fill);color:var(--blue);border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+.bar{height:3px;background:var(--fill)}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:0 3px 3px 0;transition:width .25s}
+
+/* ---------- Lecteur unique (jamais déplacé dans le DOM) ---------- */
+.vhost{margin-top:14px}
+.vhost video{cursor:pointer;display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px}
+.vhost.audio{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;margin:0}
+.vhost.audio video{width:2px;height:2px;aspect-ratio:auto;border-radius:0}
+.verr{margin-top:8px;padding:12px 14px;background:var(--warnbg);color:var(--warn);border-radius:14px;font-size:15px}
+.verr a{color:inherit}
+
+/* ---------- Écrans ---------- */
+main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+.screen{padding:16px 0}
+.screen[hidden]{display:none}
+.card{background:var(--card);border-radius:18px;padding:18px}
+.card h1{text-wrap:balance;margin:0 0 6px;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.card p{margin:8px 0}
+.card ol{padding-left:22px;margin:10px 0}
+.card li{margin:6px 0}
+.teacher{background:var(--warnbg);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px;color:var(--warn)}
+.teacher b{color:var(--warn)}
+
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.qn{font-weight:700;color:var(--blue);font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;gap:6px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:0;background:var(--fill);color:var(--muted)}
+.t-acc,.t-b2,.t-hi,.t-pt{background:var(--fill);color:var(--muted)}
+
+.prompt{margin:0 0 12px;font-size:19px;font-weight:600;line-height:1.3}
+.prompt u{text-underline-offset:3px}
+.subprompt{margin:16px 0 8px;font-weight:600;font-size:18px}
+.hint{margin:0 0 10px;color:var(--muted);font-size:15px}
+.opts{display:block;background:var(--card);border-radius:14px;overflow:hidden;border:.5px solid var(--line)}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-top:.5px solid var(--line);border-radius:0;padding:13px 14px;margin:0;min-height:48px;cursor:pointer}
+.opt:first-child{border-top:0}
+.opt:active{background:var(--fill)}
+.opt .mark{flex:none;width:24px;height:24px;border:1.5px solid rgba(120,120,128,.55);border-radius:50%;margin-top:0;position:relative}
+.opts.multi .opt .mark{border-radius:7px}
+.opt.sel{background:var(--accbg)}
+.opt.sel .mark{border-color:var(--blue);background:var(--blue)}
+.opt.sel .mark::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.revealed .opt[data-ok="1"]{background:var(--okbg)}
+.revealed .opt[data-ok="1"] .mark{border-color:var(--green);background:var(--green)}
+.revealed .opt[data-ok="1"] .mark::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.revealed .opt.sel[data-ok="0"]{background:var(--warnbg)}
+.revealed .opt.sel[data-ok="0"] .mark{border-color:var(--orange);background:var(--orange)}
+
+.fields p{margin:8px 0}
+.fields ul.gaps{list-style:none;padding:0;margin:8px 0}
+.fields ul.gaps li{margin:10px 0}
+.fields blockquote{margin:12px 0;padding:12px 14px;background:var(--fill);border-radius:14px;line-height:2.3}
+.fields .src{color:var(--muted);font-size:15px;margin-bottom:0}
+.fin,.fsel,.just{font:inherit;font-size:17px;color:inherit;background:var(--fill);border:0;border-radius:10px;padding:8px 12px;min-width:0;min-height:40px}
+.fin{width:9.5em;max-width:100%}
+.fin.wide{width:100%}
+.fsel,.just{max-width:100%;-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.fin:focus,.fsel:focus,.just:focus{outline:3px solid rgba(0,122,255,.35);outline-offset:0}
+.mrow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:.5px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.mrow .fsel{width:100%}
+.fans{display:inline-block;margin-left:6px;padding:2px 10px;background:var(--okbg);color:var(--ok);border-radius:999px;font-size:14px;font-weight:600;vertical-align:middle;line-height:1.5}
+.mrow .fans{margin-left:0;align-self:flex-start}
+
+.tfrow{padding:14px 0;border-top:.5px solid var(--line)}
+.tfrow:first-child{border-top:0;padding-top:0}
+.stmt{margin:0 0 10px}
+.tfbtns{display:flex;gap:0;margin-bottom:10px;background:var(--fill);border-radius:10px;padding:2px}
+.tfb{flex:1;font:inherit;font-weight:600;background:transparent;border:0;border-radius:8px;padding:9px;min-height:40px;cursor:pointer;color:var(--ink)}
+.tfb.sel{background:var(--card);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.revealed .tfrow[data-ans="1"] .tfb[data-v="1"],.revealed .tfrow[data-ans="0"] .tfb[data-v="0"]{background:var(--okbg);color:var(--ok)}
+.just{width:100%}
+
+.revbtn{display:block;width:100%;margin-top:14px;font:inherit;font-weight:600;color:var(--blue);background:var(--accbg);border:0;border-radius:14px;padding:12px;min-height:48px;cursor:pointer}
+.panel{background:var(--fill);border-radius:14px;padding:14px;margin-top:10px;font-size:16px}
+.panel h4{margin:10px 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.panel h4:first-child{margin-top:0}
+.panel .ans{font-weight:600;color:var(--ok)}
+.panel ul{margin:4px 0;padding-left:18px}
+.panel li{margin:4px 0}
+.panel p{margin:4px 0}
+.panel .bareme{margin-top:10px;padding-top:8px;border-top:.5px solid var(--line)}
+
+.nav{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;font:inherit;font-weight:600;border-radius:14px;padding:14px;min-height:50px;cursor:pointer;border:0}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.pri:active{background:var(--blue-d)}
+.btn.sec{background:var(--accbg);color:var(--blue)}
+.btn.block{display:block;width:100%;margin-top:14px}
+
+/* ---------- Barre d'écoute fixe (verre dépoli) ---------- */
+.audiobar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.audiobar[hidden]{display:none}
+.audiobar .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.ab-btn{flex:none;display:grid;place-items:center;width:40px;height:40px;font:inherit;font-size:12px;font-weight:700;color:var(--blue);background:var(--fill);border:0;border-radius:50%;cursor:pointer;padding:0}
+.ab-play{width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff}
+.ab-play svg{width:20px;height:20px;fill:#fff}
+.ab-play svg[hidden]{display:none}
+.ab-seek{flex:1;min-width:70px;height:34px;margin:0;accent-color:var(--blue);touch-action:none}
+.ab-time{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.2;text-align:right;min-width:36px}
+.ab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- ajouts propres à la version notée ---------- */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select{-webkit-user-select:text;user-select:text}
+@media print{body{display:none!important}}
+.home .card{margin-bottom:16px}
+.home label.lbl{display:block;font-weight:600;font-size:15px;color:var(--muted);margin:14px 0 6px}
+.home select,.home input[type=text],.home input[type=password]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:0;border-radius:12px;background:var(--fill);color:inherit;-webkit-appearance:none;appearance:none}
+.home select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.msg{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-size:16px;background:var(--accbg);color:var(--blue)}
+.msg.err{background:rgba(255,59,48,.14);color:var(--red)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.att{display:flex;gap:12px;align-items:flex-start;margin:16px 0 4px;padding:14px;background:var(--warnbg);border-radius:14px;font-size:15.5px}
+.att input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+#timer{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;background:var(--fill);border-radius:999px;padding:4px 12px}
+#timer.soon{background:var(--orange);color:#fff}
+#timer.low{background:var(--red);color:#fff}
+.exitban{position:fixed;left:12px;right:12px;top:calc(60px + env(safe-area-inset-top));z-index:40;max-width:616px;margin:0 auto;background:var(--red);color:#fff;border-radius:16px;padding:12px 16px;font-size:15.5px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.exitban[hidden]{display:none}
+.incbar{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:19;background:#D70015;color:#fff;font-size:15px;font-weight:600;padding:8px 16px;text-align:center}
+.incbar[hidden]{display:none}
+.back{display:block;text-align:center;margin-top:14px;color:var(--blue);font-weight:600;text-decoration:none}
+.guardmsg{color:var(--red);font-size:15px;font-weight:500;min-height:1.4em;margin:6px 0 0}
+.big{font-size:56px;font-weight:700;letter-spacing:-.02em;color:var(--ink);text-align:center;margin:8px 0}
+.sub{color:var(--muted);text-align:center;margin:0 0 6px}
+.rv{margin-top:14px}
+.rv .card{margin-bottom:12px}
+.rv .score{font-weight:700}
+.rv .good{box-shadow:inset 4px 0 0 var(--green)}
+.rv .bad{box-shadow:inset 4px 0 0 var(--orange)}
+.rv .opt{cursor:default}
+.rv .opt.picked{box-shadow:inset 0 0 0 2px rgba(120,120,128,.5)}
+.rv .opt.isok{background:var(--okbg)}
+.rv .opt.picked.nok{background:var(--warnbg)}
+.rv .why{display:block;font-size:14.5px;color:var(--muted);margin-top:3px}
+.rv .tag{font-size:13px;font-weight:600;margin-left:6px}
+.rv .rslot{display:inline-block;padding:1px 9px;border-radius:8px;font-weight:600}
+.rv .rslot.ok{background:var(--okbg);color:var(--ok)}
+.rv .rslot.ko{background:var(--warnbg);color:var(--warn)}
+.rv .rtf{padding:10px 0;border-top:.5px solid var(--line)}
+.rv .rtf:first-of-type{border-top:0}
+.small{font-size:15px;color:var(--muted)}
+/* ---------- vocabulaire : un champ par écran, barre d'action fixe ---------- */
+.vin{width:100%;font:inherit;font-size:20px;color:inherit;background:var(--fill);border:0;border-radius:12px;padding:14px 16px;min-height:54px}
+.vin:focus{outline:3px solid rgba(0,122,255,.35);outline-offset:0}
+.vprompt{margin:0 0 4px;font-size:15px;color:var(--muted)}
+.vword{margin:0 0 14px;font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.vbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.vbar[hidden]{display:none}
+.vbar .in{max-width:608px;margin:0 auto;display:flex;gap:10px}
+.vbar .sec{flex:0 0 34%}
+.miss{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.miss button{font:inherit;font-weight:600;min-width:46px;min-height:44px;border:0;border-radius:12px;background:var(--accbg);color:var(--blue);cursor:pointer}
+.big .n{color:#1D4ED8}.big .v{color:#B42318}
+.raw{font-size:22px;font-weight:700;text-align:center;color:#1D4ED8;margin:0}
+@media (prefers-color-scheme:dark){.raw{color:#7aa2ff}.big .v{color:#ff7a6b}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row">
+    <div class="ttl" id="ttl">Test en ligne</div>
+    <div class="right"><div id="timer" hidden></div><div id="counter"></div></div>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+</header>
+<div id="incBar" class="incbar" hidden role="status"></div>
+
+<div class="wrap">
+  <!-- Un SEUL lecteur, jamais déplacé ni recréé : la position d'écoute est conservée d'une question à l'autre -->
+  <div id="videoHost" class="vhost" hidden>
+    <video id="v" playsinline webkit-playsinline preload="auto" controlslist="nodownload noplaybackrate nofullscreen noremoteplayback" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+    <div id="verr" class="verr" hidden></div>
+  </div>
+  <main id="screens" translate="no" class="notranslate"></main>
+</div>
+
+<div id="audioBar" class="audiobar" hidden role="group" aria-label="Audio of the report">
+  <div class="in">
+    <button id="abPlay" class="ab-btn ab-play" type="button" aria-label="Play">
+      <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="icoPause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <button id="abBack" class="ab-btn" type="button" aria-label="Back 10 seconds">−10</button>
+    <label class="ab-label" for="abSeek">Position in the report</label>
+    <input id="abSeek" class="ab-seek" type="range" min="0" max="1000" value="0" step="1">
+    <button id="abFwd" class="ab-btn" type="button" aria-label="Forward 10 seconds">+10</button>
+    <div class="ab-time"><span id="abCur">0:00</span><br><span id="abDur">0:00</span></div>
+  </div>
+</div>
+
+<div id="vocBar" class="vbar" hidden><div class="in">
+  <button id="vPrev" class="btn sec" type="button">Précédent</button><button id="vNext" class="btn pri" type="button">Suivant</button>
+</div></div>
+
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr = n => String(n).replace('.', ',');
+
+const API = "https://lsa-mco-acces.cemonprive.workers.dev";
+const TID = (new URLSearchParams(location.search).get('id') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+const tok = () => { try { return localStorage.getItem('lsa-mco-session') || ''; } catch(_) { return ''; } };
+async function call(path, body){
+  const r = await fetch(API + path, { method:'POST', headers:{ 'content-type':'application/json', 'Authorization':'Bearer ' + tok() }, body: JSON.stringify(Object.assign({ id: TID }, body || {})) });
+  let j = {}; try { j = await r.json(); } catch(_) {}
+  if(!r.ok){ const e = new Error(j.message || (r.status === 401 ? 'Session expirée : rechargez la page et reconnectez-vous.' : 'Erreur de connexion.')); e.code = j.error; throw e; }
+  return j;
+}
+
+/* ===================== blocages côté page ===================== */
+function guardNote(msg){ const g = document.querySelector('.screen:not([hidden]) .guardmsg'); if(g) g.textContent = msg || 'Saisie assistée refusée : tapez les lettres une à une.'; }
+['copy','cut','paste','contextmenu','dragstart','dragover','drop'].forEach(ev => document.addEventListener(ev, e => {
+  e.preventDefault();
+  if(ev === 'paste' || ev === 'drop') guardNote('Le collage est désactivé : tapez votre réponse.');
+}));
+/* saisie prédictive : tout remplacement de mot, insertion de suggestion ou de bloc est refusé (les lettres doivent être tapées une à une) */
+document.addEventListener('beforeinput', e => {
+  const t = e.inputType || '';
+  if(!(e.target && e.target.classList && e.target.classList.contains('fin'))) return;
+  if(/^insertFrom|insertReplacementText|insertTranspose|insertLink/.test(t) || (t === 'insertText' && e.data && e.data.length > 2)){ e.preventDefault(); guardNote(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t && t.classList && t.classList.contains('fin') && /^insertFrom|insertReplacementText/.test(e.inputType || '')){ t.value = t.dataset.prev || ''; guardNote(); return; }
+  if(t && t.classList && t.classList.contains('fin')) t.dataset.prev = t.value;
+}, true);
+document.addEventListener('selectstart', e => { if(!(e.target.closest && e.target.closest('input,select'))) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  const k = (e.key || '').toLowerCase(), m = e.ctrlKey || e.metaKey;
+  if((m && ['c','x','v','a','s','p','u'].includes(k)) || e.key === 'F12' || (m && e.shiftKey && ['i','j','c'].includes(k))) e.preventDefault();
+});
+
+/* ===================== état ===================== */
+let CFG = null, S = null, ME = { code:'' };
+const LEAVES = [];
+let view = 'home', cur = 0, saveT = null, tick = null, submitting = false;
+const isVoc = () => !!CFG && CFG.type === 'vocab';
+const QS = [];                                   // [{q, sec, get, set}]
+
+/* ===================== accueil ===================== */
+const screens = $('#screens');
+const home = el('section','screen home');
+home.innerHTML = `
+  <div class="card">
+    <h1 id="homeH">Test en ligne</h1>
+    <p id="homeTitle"><b></b></p>
+    <p class="small" id="who"></p>
+    <div id="slotMsg" class="msg" hidden></div>
+    <div id="startBox">
+      <label class="lbl" for="code">Code d'accès</label>
+      <input id="code" type="password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text">
+      <label class="att"><input id="chkAtt" type="checkbox"><span id="attText"></span></label>
+      <button id="btnStart" class="btn pri block" type="button" disabled>Commencer le test</button>
+    </div>
+    <div id="homeMsg" class="msg err" hidden></div>
+  </div>
+  <div id="resBox" class="rv"></div>
+  <a class="back" href="index.html">← Retour à l'accueil</a>`;
+screens.append(home);
+
+function say(id, text, cls){ const m = $(id); if(!text){ m.hidden = true; return; } m.hidden = false; m.textContent = text; m.className = 'msg ' + (cls || ''); }
+function fmtDate(d){ try { return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' }); } catch(_) { return d; } }
+
+let STATUS = null;
+async function initHome(){
+  if(!TID){ home.innerHTML = '<div class="card"><p class="msg err">Test introuvable : adresse incomplète.</p></div>'; return; }
+  await loadStatus();
+}
+async function loadStatus(){
+  STATUS = await call('/api/test/statut');
+  CFG = STATUS;
+  $('#ttl').textContent = STATUS.title; document.title = STATUS.title;
+  $('#homeTitle b').textContent = STATUS.title;
+  $('#who').textContent = 'Connecté : ' + STATUS.nom + '. Durée : ' + STATUS.duree + ' minutes.';
+  $('#attText').textContent = STATUS.attestation;
+  const s = STATUS.slot; let t = '', cls = '';
+  if(STATUS.done){ t = 'Votre copie est rendue.'; cls = 'ok'; }
+  else if(STATUS.stopped){ t = "Le test a été arrêté par l'enseignant."; cls = 'err'; }
+  else if(s.state === 'tbd'){ t = "Le créneau du test n'est pas encore fixé."; }
+  else if(s.state === 'before'){ t = `Le test n'est pas encore ouvert (${fmtDate(s.date)}, de ${s.open} à ${s.close}).`; }
+  else if(s.state === 'open'){ t = STATUS.started ? 'Vous avez déjà commencé : vous pouvez reprendre votre test.' : `Test ouvert jusqu'à ${s.close}.`; cls = 'ok'; }
+  else { t = STATUS.started ? "Vous avez déjà commencé : vous pouvez reprendre votre test tant que votre temps n'est pas écoulé." : 'Le créneau du test est terminé.'; cls = STATUS.started ? 'ok' : 'err'; }
+  say('#slotMsg', t, cls);
+  $('#startBox').hidden = STATUS.done;
+  if(STATUS.done) await showResult($('#resBox'));
+  refreshStart();
+}
+async function showResult(out){
+  try {
+    const r = await call('/api/test/resultat');
+    if(r.inProgress){ out.innerHTML = ''; return; }
+    out.innerHTML = `<div class="card"><p class="sub">Votre note</p>${markHtml(r)}
+      <p class="small" style="text-align:center">${r.published ? 'Le corrigé est publié ci-dessous.' : "Le corrigé n'est pas encore publié par votre professeur."}</p>
+      ${r.published ? '' : '<button id="btnCheck" class="btn sec block" type="button">Vérifier si le corrigé est disponible</button>'}</div>` + (r.correction ? renderReview(r.correction) : '');
+    const b = $('#btnCheck', out); if(b) b.onclick = () => showResult(out);
+  } catch(e){ out.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+const markHtml = r => (isVoc() && r.total !== undefined ? `<div class="big"><span class="v">${fr(r.half20)} / 20</span></div><p class="raw">${fr(r.total)} / ${r.max}</p>` : `<div class="big">${fr(r.half20)} / 20</div>`);
+function refreshStart(){
+  const st = STATUS, can = st && !st.done && !st.stopped && (st.started || st.slot.state === 'open');
+  $('#btnStart').disabled = !(can && $('#code').value.trim() && ($('#chkAtt').checked || st.started));
+  $('#btnStart').textContent = st && st.started ? 'Reprendre mon test' : 'Commencer le test';
+}
+$('#code').addEventListener('input', refreshStart);
+$('#chkAtt').addEventListener('change', refreshStart);
+
+$('#btnStart').addEventListener('click', async () => {
+  LSAGuard.requestFullscreen();                      // geste de l'élève : avant tout await
+  say('#homeMsg', '');
+  $('#btnStart').disabled = true;
+  try {
+    ME = { code: $('#code').value };
+    const j = await call('/api/test/start', { code: ME.code, attest: $('#chkAtt').checked });
+    beginTest(j);
+  } catch(e){ say('#homeMsg', e.message, 'err'); refreshStart(); }
+});
+
+/* ===================== construction du test ===================== */
+function chip(q){ return `<span class="chips"><span class="chip t-pt">${fr(q.pts)} pt</span></span>`; }
+const changed = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 700); };
+
+function buildChoice(sub){
+  const box = el('div','choice'), max = sub.max || 1, multi = max > 1;
+  if(sub.prompt) box.append(el('p','subprompt', sub.prompt));
+  if(multi) box.append(el('p','hint', `Choose ${max} answers.`));
+  const list = el('div', 'opts' + (multi ? ' multi' : ''));
+  sub.options.forEach(o => {
+    const b = el('button','opt'); b.type = 'button'; b.dataset.id = o.id;
+    b.setAttribute('role', multi ? 'checkbox' : 'radio'); b.setAttribute('aria-checked','false');
+    b.append(el('span','mark'), el('span','otxt')); b.lastChild.textContent = o.t;
+    b.addEventListener('click', () => {
+      if(multi){ if(!b.classList.contains('sel') && $$('.sel', list).length >= max) return; b.classList.toggle('sel'); }
+      else { $$('.sel', list).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }
+      $$('.opt', list).forEach(x => x.setAttribute('aria-checked', x.classList.contains('sel')));
+      changed();
+    });
+    list.append(b);
+  });
+  box.append(list);
+  return { box, list };
+}
+function buildMcq(q){
+  const subs = q.subs.map(buildChoice), wrap = el('div');
+  if(q.prompt) wrap.append(el('p','prompt', q.prompt));
+  subs.forEach(s => wrap.append(s.box));
+  return { node: wrap,
+    get: () => subs.map(s => $$('.sel', s.list).map(b => +b.dataset.id)),
+    set: a => { (a || []).forEach((ids, si) => { (ids || []).forEach(id => { const b = $(`.opt[data-id="${id}"]`, subs[si].list); if(b){ b.classList.add('sel'); b.setAttribute('aria-checked','true'); } }); }); } };
+}
+function buildFields(q){
+  const box = el('div','fields'), nodes = [];
+  box.innerHTML = q.tpl.replace(/\[\[(\d+)\]\]/g, (m,i) => `<span class="slot" data-i="${i}"></span>`);
+  $$('.slot', box).forEach(slot => {
+    const idx = +slot.dataset.i, f = q.fields[idx]; let n;
+    if(f.kind === 'select'){
+      n = el('select','fsel'); n.append(new Option('Choose…',''));
+      f.options.forEach(o => n.append(new Option(o.t, o.id)));
+    } else {
+      n = el('input','fin' + (f.wide ? ' wide' : '')); n.type='text'; n.placeholder = f.ph || '';
+      n.autocomplete='off'; n.spellcheck=false; n.setAttribute('autocapitalize','none'); n.setAttribute('autocorrect','off');
+      n.setAttribute('writingsuggestions','false'); n.setAttribute('aria-autocomplete','none'); n.setAttribute('translate','no'); n.setAttribute('enterkeyhint','done');
+      ['data-gramm','data-gramm_editor','data-enable-grammarly'].forEach(a => n.setAttribute(a,'false'));
+      ['data-lpignore','data-1p-ignore'].forEach(a => n.setAttribute(a,'true')); n.setAttribute('data-form-type','other'); n.name = 'r' + Math.random().toString(36).slice(2,8);
+      if(f.inputmode) n.inputMode = f.inputmode; if(f.size && !f.wide) n.style.width = (f.size + 3) + 'ch';
+    }
+    n.setAttribute('aria-label', 'Answer ' + (idx + 1));
+    n.addEventListener(f.kind === 'select' ? 'change' : 'input', changed);
+    nodes[idx] = n; slot.replaceWith(n);
+  });
+  return { node: box,
+    get: () => nodes.map(n => n.tagName === 'SELECT' ? (n.value === '' ? null : +n.value) : n.value),
+    set: a => { (a || []).forEach((v, i) => { if(nodes[i] && v !== null && v !== undefined) nodes[i].value = String(v); }); } };
+}
+/* vocabulaire : une saisie ; Entrée = question suivante ; aucune aide prédictive */
+function buildText(q, i){
+  const box = el('div','voc'), n = el('input','vin fin'), k = q.prompt.lastIndexOf(' : ');
+  if(k > 0){ box.append(el('p','vprompt', esc(q.prompt.slice(0, k + 2))), el('p','vword', esc(q.prompt.slice(k + 3)))); }
+  else box.append(el('p','vword', esc(q.prompt)));
+  n.type = 'text'; n.maxLength = 120; n.placeholder = 'Votre réponse en anglais';
+  n.autocomplete = 'off'; n.spellcheck = false; n.name = 'r' + Math.random().toString(36).slice(2,8);
+  Object.entries({ autocapitalize:'none', autocorrect:'off', writingsuggestions:'false', 'aria-autocomplete':'none', translate:'no', enterkeyhint:'next', lang:'en', 'data-gramm':'false', 'data-gramm_editor':'false', 'data-enable-grammarly':'false', 'data-lpignore':'true', 'data-1p-ignore':'true', 'data-form-type':'other', 'aria-label':q.prompt }).forEach(([a, x]) => n.setAttribute(a, x));
+  n.addEventListener('input', e => { const g = $('.guardmsg', n.closest('.card')); if(g && !/^insertFrom|insertReplacementText/.test(e.inputType || '')) g.textContent = ''; changed(); });
+  n.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); go(i + 2); } });
+  box.append(n);
+  return { node: box, get: () => [n.value], set: a => { if(a && a[0]){ n.value = a[0]; n.dataset.prev = a[0]; } }, focus: () => n.focus({ preventScroll:true }) };
+}
+function buildTF(q){
+  const box = el('div','tf'), rows = [];
+  if(q.prompt) box.append(el('p','prompt', q.prompt));
+  q.items.forEach((it, i) => {
+    const row = el('div','tfrow'), p = el('p','stmt'); p.innerHTML = `<b>${String.fromCharCode(97+i)})</b> `; p.append(document.createTextNode(it.t));
+    const btns = el('div','tfbtns');
+    [['1','True'],['0','False']].forEach(([v,l]) => {
+      const b = el('button','tfb', l); b.type='button'; b.dataset.v = v; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', () => { $$('.tfb', btns).forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed','false'); }); b.classList.add('sel'); b.setAttribute('aria-pressed','true'); changed(); });
+      btns.append(b);
+    });
+    const j = el('select','fsel just'); j.append(new Option('Choose the best justification…',''));
+    it.options.forEach(o => j.append(new Option(o.t, o.id)));
+    j.setAttribute('aria-label', 'Justification for statement ' + String.fromCharCode(97+i)); j.addEventListener('change', changed);
+    row.append(p, btns, j); box.append(row); rows.push({ btns, j });
+  });
+  return { node: box,
+    get: () => rows.map(r => { const s = $('.tfb.sel', r.btns); return { v: s ? +s.dataset.v : null, j: r.j.value === '' ? null : +r.j.value }; }),
+    set: a => { (a || []).forEach((x, i) => { if(!rows[i] || !x) return; if(x.v !== null && x.v !== undefined){ const b = $(`.tfb[data-v="${x.v}"]`, rows[i].btns); if(b){ b.classList.add('sel'); b.setAttribute('aria-pressed','true'); } } if(x.j !== null && x.j !== undefined) rows[i].j.value = String(x.j); }); } };
+}
+function buildQuestion(q, i){
+  const sec = el('section','screen q'); sec.hidden = true;
+  const card = el('div','card');
+  card.append(el('div','qhead', `<span class="qn">Question ${i+1}</span>${chip(q)}`));
+  const b = q.kind === 'mcq' ? buildMcq(q) : q.kind === 'tf' ? buildTF(q) : q.kind === 'text' ? buildText(q, i) : buildFields(q);
+  card.append(b.node, el('p','guardmsg')); card.lastChild.setAttribute('role','status'); sec.append(card);
+  if(q.kind === 'text') return { q, sec, get: b.get, set: b.set, focus: b.focus };
+  const nav = el('div','nav');
+  const prev = el('button','btn sec','← Previous'); prev.type='button'; prev.addEventListener('click', () => go(i));
+  const next = el('button','btn pri', i === S.questions.length - 1 ? 'Finish' : 'Next →'); next.type='button'; next.addEventListener('click', () => go(i + 2));
+  nav.append(prev, next); sec.append(nav);
+  return { q, sec, get: b.get, set: b.set };
+}
+const collect = () => Object.fromEntries(QS.map(x => [x.q.id, x.get()]));
+const answered = (q, a) => q.kind === 'text' ? !!a[0].trim() : q.kind === 'mcq' ? a.some(s => s.length) : q.kind === 'fields' ? a.some(v => v !== null && v !== '') : a.some(x => x.v !== null || x.j !== null);
+
+let testScreens = [];
+function beginTest(j){
+  S = { deadline: j.deadline, skew: j.serverNow - Date.now(), questions: j.questions, video: j.video };
+  home.hidden = true; QS.length = 0;
+  const intro = el('section','screen');
+  intro.innerHTML = `<div class="card"><h1>${esc(CFG.title)}</h1><p><b>${esc(CFG.subtitle || 'Listening comprehension')}</b></p>
+    <ol><li>Watch the report above. Use the play button at the bottom of the screen.</li>
+    <li>Then answer the ${S.questions.length} questions. They follow the order of the report.</li>
+    <li>During the questions, use the <b>audio bar at the bottom of the screen</b> to listen again as often as you like. It stays in the same place and keeps your position in the report.</li></ol>
+    <button id="startQ" class="btn pri block" type="button">Start the questions →</button></div>`;
+  if(isVoc()) intro.innerHTML = `<div class="card"><h1>${esc(CFG.title)}</h1><p><b>${esc(CFG.subtitle || '')}</b></p>
+    <ol><li>${S.questions.length} questions, une par écran, 1 point par question.</li>
+    <li>Tapez une seule proposition par question, en anglais.</li>
+    <li>Respectez le singulier et le pluriel. L'article est facultatif.</li>
+    <li>Vous pouvez revenir en arrière tant que la copie n'est pas rendue. Vos réponses sont enregistrées automatiquement.</li></ol>
+    <button id="startQ" class="btn pri block" type="button">Afficher la première question</button></div>`;
+  screens.append(intro);
+  S.questions.forEach((q, i) => { const x = buildQuestion(q, i); x.set(j.answers && j.answers[q.id]); QS.push(x); screens.append(x.sec); });
+  const fin = el('section','screen'); fin.id = 'finScreen'; screens.append(fin);
+  testScreens = [intro, ...QS.map(x => x.sec), fin];
+  $('#startQ').addEventListener('click', () => go(1));
+  view = 'test';
+  LEAVES.length = 0; (j.incidents || []).forEach(x => LEAVES.push(x));
+  startGuard();
+  $('#videoHost').hidden = isVoc();
+  $('#timer').hidden = false;
+  if(!isVoc()) setSource();
+  startTimer();
+  go(0);
+}
+
+function renderFinal(){
+  const fin = $('#finScreen'), a = collect();
+  if(isVoc()) return renderFinalVoc(fin, a);
+  const miss = S.questions.filter(q => !answered(q, a[q.id])).map(q => q.id);
+  fin.innerHTML = `<div class="card"><h2>End of the questions</h2>
+    <p>${miss.length ? `You have not answered question${miss.length > 1 ? 's' : ''} <b>${miss.join(', ')}</b>.` : 'You have answered all the questions.'}</p>
+    <p class="small">Once you submit, you cannot go back. You will see your mark only.</p>
+    <button id="btnPrev" class="btn sec block" type="button">← Back to question ${S.questions.length}</button>
+    <button id="btnSubmit" class="btn pri block" type="button">Submit my answers</button>
+    <div id="confirm" class="msg err" hidden>Are you sure? This is final.
+      <div class="nav"><button id="btnNo" class="btn sec" type="button">Cancel</button><button id="btnYes" class="btn pri" type="button">Yes, submit</button></div></div>
+    <div id="subMsg" class="msg err" hidden></div></div>`;
+  $('#btnPrev').onclick = () => go(S.questions.length);
+  $('#btnSubmit').onclick = () => { $('#confirm').hidden = false; $('#btnSubmit').hidden = true; };
+  $('#btnNo').onclick = () => { $('#confirm').hidden = true; $('#btnSubmit').hidden = false; };
+  $('#btnYes').onclick = () => submit(false);
+}
+
+function renderFinalVoc(fin, a){
+  const miss = S.questions.map((q, i) => answered(q, a[q.id]) ? 0 : i + 1).filter(Boolean);
+  fin.innerHTML = `<div class="card"><h2>Fin des questions</h2>
+    <p>${miss.length ? `${miss.length} question${miss.length > 1 ? 's' : ''} sans réponse. Touchez un numéro pour y revenir :` : 'Vous avez répondu à toutes les questions.'}</p>
+    <div class="miss">${miss.map(n => `<button type="button" data-go="${n}" aria-label="Question ${n}">${n}</button>`).join('')}</div>
+    <p class="small">Une fois la copie rendue, vous ne pourrez plus la modifier. Vous verrez votre note seule.</p>
+    <button id="btnPrev" class="btn sec block" type="button">Revenir aux questions</button>
+    <button id="btnSubmit" class="btn pri block" type="button">Rendre ma copie</button>
+    <div id="confirm" class="msg err" hidden>Rendre la copie ? Ce choix est définitif.
+      <div class="nav"><button id="btnNo" class="btn sec" type="button">Annuler</button><button id="btnYes" class="btn pri" type="button">Oui, rendre</button></div></div>
+    <div id="subMsg" class="msg err" hidden></div></div>`;
+  $$('[data-go]', fin).forEach(b => b.onclick = () => go(+b.dataset.go));
+  $('#btnPrev').onclick = () => go(S.questions.length);
+  $('#btnSubmit').onclick = () => { $('#confirm').hidden = false; $('#btnSubmit').hidden = true; };
+  $('#btnNo').onclick = () => { $('#confirm').hidden = true; $('#btnSubmit').hidden = false; };
+  $('#btnYes').onclick = () => submit(false);
+}
+$('#vPrev').onclick = () => go(cur - 1);
+$('#vNext').onclick = () => go(cur + 1);
+
+function go(n){
+  cur = Math.max(0, Math.min(testScreens.length - 1, n));
+  testScreens.forEach((s, k) => s.hidden = (k !== cur));
+  const nq = S.questions.length, isQ = cur >= 1 && cur <= nq;
+  if(cur === nq + 1) renderFinal();
+  $('#videoHost').classList.toggle('audio', cur !== 0);
+  $('#audioBar').hidden = isVoc() || !(isQ || cur === 0);
+  $('#vocBar').hidden = !(isVoc() && isQ);
+  $('#vNext').textContent = cur === nq ? 'Terminer' : 'Suivant';
+  $('#vPrev').disabled = cur <= 1;
+  if(isVoc() && isQ) QS[cur - 1].focus();
+  $('#counter').textContent = cur === 0 ? (isVoc() ? 'Consignes' : 'Introduction') : isQ ? `${isVoc() ? '' : 'Question '}${cur} / ${nq}` : isVoc() ? 'Fin' : 'Finish';
+  $('#barfill').style.width = (cur === 0 ? 0 : Math.min(cur, nq) / nq * 100) + '%';
+  window.scrollTo(0, 0);
+  if(cur > 0) changed();
+}
+
+/* ===================== enregistrement, minuteur, envoi ===================== */
+async function saveNow(){
+  if(!S || view !== 'test') return;
+  try {
+    const r = await call('/api/test/save', { answers:collect(), leaves:LEAVES });
+    if(r && r.done && view === 'test') submit(true);            // copie close côté serveur (arrêt enseignant, fin de créneau)
+  } catch(_) {}
+}
+setInterval(() => { if(S && view === 'test') saveNow(); }, 10000);   // signal de vie toutes les 10 s
+function startTimer(){
+  const t = $('#timer');
+  const upd = () => {
+    const rem = S.deadline - (Date.now() + S.skew);
+    if(rem <= 0){ clearInterval(tick); t.textContent = '0:00'; if(view === 'test') submit(true); return; }
+    const m = Math.floor(rem / 60000), s = Math.floor(rem % 60000 / 1000);
+    t.textContent = `${m}:${String(s).padStart(2,'0')}`; t.classList.toggle('soon', rem < 300000 && rem >= 60000); t.classList.toggle('low', rem < 60000);
+  };
+  upd(); tick = setInterval(upd, 1000);
+}
+async function submit(auto){
+  if(submitting) return; submitting = true;
+  clearTimeout(saveT);
+  for(let k = 0; k < 8; k++){
+    try {
+      const r = await call('/api/test/submit', { answers:collect(), leaves:LEAVES, auto: !!auto });
+      return showDone(r);
+    } catch(e){
+      const m = $('#subMsg'); if(m){ m.hidden = false; m.textContent = 'Connexion impossible : nouvelle tentative…'; }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+  }
+  submitting = false;
+  const m = $('#subMsg'); if(m){ m.hidden = false; m.textContent = "L'envoi a échoué. Vérifiez votre connexion puis réessayez."; }
+}
+async function showDone(r){
+  try { LSAGuard.stop(); } catch(_) {}
+  if(r && r.half20 === undefined){ try { r = await call('/api/test/resultat'); } catch(_) { r = { half20: '—' }; } }
+  view = 'done'; clearInterval(tick);
+  try { $('#v').pause(); } catch(_) {}
+  $('#videoHost').hidden = true; $('#audioBar').hidden = true; $('#vocBar').hidden = true; $('#timer').hidden = true; $('#incBar').hidden = true;
+  testScreens.forEach(s => s.remove());
+  $('#counter').textContent = 'Terminé'; $('#barfill').style.width = '100%';
+  const d = el('section','screen');
+  d.innerHTML = `<div class="card"><h2>Votre copie est enregistrée</h2><p class="sub">Votre note</p>${markHtml(r)}
+    <p class="small" style="text-align:center">Les questions et le corrigé ne s'affichent pas ici. Votre professeur publiera le corrigé : revenez sur cette page pour le lire.</p>
+    <button id="btnCheck" class="btn pri block" type="button">Vérifier si le corrigé est disponible</button>
+    <a class="back" href="index.html">← Retour à l'accueil</a></div><div id="chkOut" class="rv"></div>`;
+  screens.append(d);
+  $('#btnCheck').onclick = () => showResult($('#chkOut'));
+  window.scrollTo(0, 0);
+}
+
+/* ===================== surveillance renforcée (module surveillance.js) ===================== */
+function sendLeaves(){ try { fetch(API + '/api/test/incidents', { method:'POST', keepalive:true, headers:{ 'content-type':'application/json', 'Authorization':'Bearer ' + tok() }, body: JSON.stringify({ id:TID, leaves:LEAVES }) }).catch(() => {}); } catch(_) {} }
+function incBanner(){
+  const b = $('#incBar'); if(!LEAVES.length){ b.hidden = true; return; }
+  const last = LEAVES[LEAVES.length - 1];
+  b.hidden = false; b.textContent = `Incident signalé à l'enseignant : ${LSAGuard.label(last.k)} · ${LEAVES.length} incident${LEAVES.length > 1 ? 's' : ''} au total`;
+}
+function startGuard(){
+  LSAGuard.start({
+    name: STATUS.nom, now: () => Date.now() + S.skew,
+    onIncident: inc => { LEAVES.push(inc); incBanner(); sendLeaves(); },
+    onChange: () => { incBanner(); sendLeaves(); },
+    onEnd: () => { incBanner(); sendLeaves(); },
+  });
+  incBanner();
+}
+/* page quittée ou rechargée : les dernières frappes partent aussitôt (réponses et incidents) */
+function saveOnExit(){ if(!S || view !== 'test') return; try { fetch(API + '/api/test/save', { method:'POST', keepalive:true, headers:{ 'content-type':'application/json', 'Authorization':'Bearer ' + tok() }, body: JSON.stringify({ id:TID, answers:collect(), leaves:LEAVES }) }).catch(() => {}); } catch(_) {} }
+addEventListener('pagehide', saveOnExit);
+
+/* ===================== correction (après publication) ===================== */
+function renderReview(list){
+  return '<div class="rv">' + list.map((r, i) => {
+    const full = r.got >= r.pts - 0.0001, none = r.got <= 0.0001;
+    let body = '';
+    if(r.kind === 'text'){
+      body = `<p class="stmt">${esc(r.prompt)}</p><p><span class="rslot ${full ? 'ok' : 'ko'}">${esc(r.given ?? 'Sans réponse')}</span>${full && r.given ? '' : `<br><span class="small">Réponse attendue :</span> <span class="rslot ok">${esc(r.ans)}</span>`}</p>`;
+    } else if(r.kind === 'mcq'){
+      body = (r.prompt ? `<p class="prompt">${r.prompt}</p>` : '') + r.subs.map(s => (s.prompt ? `<p class="subprompt">${s.prompt}</p>` : '') + '<div class="opts">' + s.options.map(o =>
+        `<div class="opt ${o.ok ? 'isok' : ''} ${o.picked ? 'picked' : ''} ${o.picked && !o.ok ? 'nok' : ''}"><span class="mark"></span><span class="otxt">${esc(o.t)}${o.ok ? '<span class="tag" style="color:var(--ok)">✓ correct</span>' : ''}${o.picked ? '<span class="tag">· your answer</span>' : ''}${!o.ok && o.why ? `<span class="why">${esc(o.why)}</span>` : ''}</span></div>`).join('') + '</div>').join('');
+    } else if(r.kind === 'fields'){
+      body = r.tpl.replace(/\[\[(\d+)\]\]/g, (m, k) => { const f = r.fields[+k]; return f.ok ? `<span class="rslot ok">${esc(f.given)}</span>` : `<span class="rslot ko">${esc(f.given ?? '—')}</span> → <span class="rslot ok">${esc(f.expected)}</span>`; });
+    } else {
+      body = (r.prompt ? `<p class="prompt">${r.prompt}</p>` : '') + r.items.map((it, k) => `<div class="rtf"><p class="stmt"><b>${String.fromCharCode(97+k)})</b> ${esc(it.t)}</p>
+        <p>Your answer: <span class="rslot ${it.okV ? 'ok' : 'ko'}">${it.givenV === null ? '—' : it.givenV ? 'True' : 'False'}</span>${it.okV ? '' : ` → correct: <span class="rslot ok">${it.expectedV ? 'True' : 'False'}</span>`}</p>
+        <p>Justification: <span class="rslot ${it.okJ ? 'ok' : 'ko'}">${esc(it.givenJ ?? '—')}</span>${it.okJ ? '' : `<br>→ correct: <span class="rslot ok">${esc(it.expectedJ)}</span>`}</p>
+        ${it.givenJ && !it.okJ ? `<span class="why">${esc((it.whys.find(w => w.t === it.givenJ) || {}).why || '')}</span>` : ''}</div>`).join('');
+    }
+    return `<div class="card ${full ? 'good' : none ? 'bad' : ''}"><div class="qhead"><span class="qn">Question ${i+1}</span><span class="chips"><span class="chip t-pt score">${fr(Math.round(r.got * 100) / 100)} / ${fr(r.pts)}</span></span></div>${body}</div>`;
+  }).join('') + '</div>';
+}
+
+/* ===================== lecteur et barre d'écoute ===================== */
+const v = $('#v'), abPlay = $('#abPlay'), abSeek = $('#abSeek'), abCur = $('#abCur'), abDur = $('#abDur');
+const fmt = t => { if(!isFinite(t)) return '0:00'; t = Math.max(0, Math.floor(t)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); };
+let dragging = false;
+function syncPlayIcon(){
+  const playing = !v.paused && !v.ended;
+  $('#icoPlay').toggleAttribute('hidden', playing); $('#icoPause').toggleAttribute('hidden', !playing);
+  abPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+function syncTime(){
+  abCur.textContent = fmt(v.currentTime); abDur.textContent = fmt(v.duration);
+  if(!dragging && v.duration) abSeek.value = Math.round(v.currentTime / v.duration * 1000);
+  abSeek.setAttribute('aria-valuetext', `${fmt(v.currentTime)} of ${fmt(v.duration)}`);
+}
+['play','pause','ended','playing'].forEach(ev => v.addEventListener(ev, syncPlayIcon));
+['timeupdate','loadedmetadata','durationchange','seeked'].forEach(ev => v.addEventListener(ev, syncTime));
+abPlay.addEventListener('click', () => { if(v.paused || v.ended) v.play().catch(() => {}); else v.pause(); });
+$('#abBack').addEventListener('click', () => { v.currentTime = Math.max(0, v.currentTime - 10); });
+$('#abFwd').addEventListener('click', () => { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); });
+abSeek.addEventListener('pointerdown', () => dragging = true);
+abSeek.addEventListener('pointerup', () => dragging = false);
+abSeek.addEventListener('change', () => dragging = false);
+abSeek.addEventListener('input', () => { if(v.duration){ v.currentTime = abSeek.value / 1000 * v.duration; abCur.textContent = fmt(v.currentTime); } });
+/* lecteur simplifié : aucune commande native ; vitesse verrouillée à 1 ; sous-titres désactivés ; ni plein écran ni PiP */
+const lockRate = () => { if(v.playbackRate !== 1) v.playbackRate = 1; if(v.defaultPlaybackRate !== 1) v.defaultPlaybackRate = 1; };
+v.defaultPlaybackRate = 1; v.playbackRate = 1;
+['ratechange','play','playing','loadedmetadata'].forEach(ev => v.addEventListener(ev, lockRate));
+const noTracks = () => { for(const t of v.textTracks) if(t.mode !== 'disabled') t.mode = 'disabled'; };
+if(v.textTracks){ v.textTracks.addEventListener('addtrack', noTracks); v.textTracks.addEventListener('change', noTracks); }
+v.addEventListener('loadedmetadata', noTracks);
+v.addEventListener('webkitbeginfullscreen', () => { try{ v.webkitExitFullscreen(); }catch(_){} });
+v.addEventListener('click', () => { if(v.paused || v.ended) v.play().catch(() => {}); else v.pause(); });
+v.addEventListener('dblclick', e => e.preventDefault());
+v.addEventListener('error', () => { if(v.currentSrc) showVideoError('le fichier vidéo ne se lit pas'); });
+
+function showVideoError(reason){
+  const e = $('#verr'), V = S.video;
+  e.hidden = false;
+  e.innerHTML = `The video could not be loaded. Tell your teacher.<br><small>${esc(reason || '')}</small>
+    <iframe title="Fallback player" src="${V.host}/videos/embed/${V.id}" allowfullscreen sandbox="allow-same-origin allow-scripts allow-popups" style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px;background:#000"></iframe>
+    <small>Fallback player (the fixed audio bar will not work with it).</small>`;
+}
+function loadScript(src){ return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); }); }
+async function setSource(){
+  const V = S.video, manual = V.direct;
+  if(manual){ v.src = manual; return; }
+  try {
+    const r = await fetch(`${V.host}/api/v1/videos/${V.id}`);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if(j.previewPath) v.poster = V.host + j.previewPath;
+    const res = f => (f.resolution && f.resolution.id) || 0;
+    const files = (j.files || []).filter(f => f.fileUrl).sort((a, b) => res(a) - res(b));
+    if(files.length){ const ok = files.filter(f => res(f) <= 720), pool = ok.length ? ok : files; v.src = pool[pool.length - 1].fileUrl; return; }
+    const pl = (j.streamingPlaylists || [])[0];
+    if(pl && pl.playlistUrl){
+      if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src = pl.playlistUrl; return; }
+      await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1');
+      if(window.Hls && Hls.isSupported()){ const h = new Hls(); h.subtitleDisplay = false; h.loadSource(pl.playlistUrl); h.attachMedia(v); return; }
+    }
+    throw new Error('No playable source');
+  } catch(err){ showVideoError(err && err.message); }
+}
+
+syncPlayIcon();
+initHome().catch(e => { home.innerHTML = `<div class="card"><p class="msg err">Impossible de charger le test (${esc(e.message)}). Rechargez la page.</p></div>`; });
+</script>
+</body>
+</html>

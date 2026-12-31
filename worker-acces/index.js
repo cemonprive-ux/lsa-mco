@@ -2,6 +2,8 @@
 // Secrets (côté Cloudflare, jamais dans le dépôt) : ADMIN_PASSWORD, HASH_SECRET.
 // Variables : ALLOWED_ORIGINS (liste séparée par des virgules, ou *), APP_URL.
 import CONSOLE_HTML from "./console.html";
+import TESTS_HTML from "./tests-console.html";
+import { testsStudent, testsProf, testProfHash } from "./tests.js";
 
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -109,6 +111,9 @@ async function route(req, env, url) {
   if (m === "GET" && p === "/prof") {
     return new Response(CONSOLE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
   }
+  if (m === "GET" && p === "/prof/tests") {
+    return new Response(TESTS_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
+  }
   if (m === "GET" && p === "/icon.png") {
     try {
       const r = await fetch("https://cemonprive-ux.github.io/lsa-mco/assets/mco-icon-192.png", { cf: { cacheTtl: 86400, cacheEverything: true } });
@@ -176,6 +181,7 @@ async function route(req, env, url) {
     const s = await getSession(env, tokenOf(req, b));
     if (!s.ok) return json({ ok: false, reason: s.reason });
     if (s.role === "prof") return json({ ok: true, role: "prof", nom: "Enseignant" });
+    if (s.role !== "eleve") return json({ ok: false, reason: "none" });
     let vue = null;
     if (b.page) {
       const r = await env.DB.prepare("INSERT INTO consultations (student_id, nom, classe, page, titre, rubrique, ts) VALUES (?,?,?,?,?,?,?)")
@@ -216,8 +222,34 @@ async function route(req, env, url) {
     return json({ token: await newSession(env, "prof", null, 365 * DAY) });
   }
 
+  /* --- tests en ligne (module tests.js) : élève identifié par sa session --- */
+  if (p.startsWith("/api/test/")) {
+    const s = await getSession(env, tokenOf(req, b));
+    if (!s.ok || s.role !== "eleve") return json({ error: "non_autorise" }, 401);
+    return testsStudent(env, p, b, s);
+  }
+  /* code enseignant propre à un test : session de 12 h limitée à la console de CE test (ni comptes, ni autres tests, ni réglages) */
+  if (m === "POST" && p === "/api/prof/test/login") {
+    const id = clean(b.id, 60), k = "proftest:" + (req.headers.get("CF-Connecting-IP") || "?");
+    const lock = await lockedMinutes(env, k);
+    if (lock) return json({ error: "verrouille", message: "Trop d'essais : réessayez dans " + lock + " min." }, 423);
+    const want = await testProfHash(env, id);
+    if (!want || !same(await sha256("proftest:" + id + ":" + String(b.password || "").trim()), want)) {
+      const restants = await throttleFail(env, k);
+      return json({ error: "mot_de_passe", message: restants ? "Code enseignant incorrect (" + restants + " essai(s) restant(s))." : "Trop d'essais : réessayez dans 15 min." }, restants ? 401 : 423);
+    }
+    await env.DB.prepare("DELETE FROM throttle WHERE k = ?").bind(k).run();
+    return json({ token: await newSession(env, "test:" + id, null, DAY / 2) });
+  }
+
   if (p.startsWith("/api/prof/")) {
     const s = await getSession(env, tokenOf(req, b));
+    if (s.ok && s.role.startsWith("test:") && ["overview", "attempt", "key", "export", "stop", "publish", "override"].some((x) => p === "/api/prof/test/" + x)) {
+      const id = s.role.slice(5);
+      if ((url.searchParams.get("id") || id) !== id || (b.id || id) !== id) return json({ error: "non_autorise" }, 401);
+      url.searchParams.set("id", id);
+      return testsProf(env, req, url, p, b);
+    }
     if (!s.ok || s.role !== "prof") return json({ error: "non_autorise" }, 401);
     const DB = env.DB;
 
@@ -283,6 +315,7 @@ async function route(req, env, url) {
       const token = await newSession(env, "prof", null, 365 * DAY);
       return json({ url: (env.APP_URL || "") + "#prof=" + token });
     }
+    if (p === "/api/prof/tests" || p.startsWith("/api/prof/test/")) return testsProf(env, req, url, p, b);
     if (m === "POST" && p === "/api/prof/logout") {
       const t = tokenOf(req, b);
       await DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(t)).run();

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Console enseignant — tests en ligne</title>
+<style>
+:root{color-scheme:light dark;--blue:#007aff;--navy:#007aff;--ink:#000;--muted:#6c6c70;--line:rgba(60,60,67,.18);--bg:#f2f2f7;--card:#fff;--fill:rgba(120,120,128,.12);--glass:rgba(249,249,249,.82);
+  --ok:#248a3d;--okbg:rgba(52,199,89,.16);--warn:#b25e00;--warnbg:rgba(255,149,0,.16);--red:#ff3b30;--redbg:rgba(255,59,48,.14);--bluebg:rgba(0,122,255,.12)}
+@media (prefers-color-scheme:dark){:root{--blue:#0a84ff;--navy:#0a84ff;--ink:#fff;--muted:#98989f;--line:rgba(84,84,88,.55);--bg:#000;--card:#1c1c1e;--fill:rgba(120,120,128,.24);--glass:rgba(28,28,30,.82);
+  --ok:#32d74b;--okbg:rgba(48,209,88,.18);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.18);--red:#ff453a;--redbg:rgba(255,69,58,.18);--bluebg:rgba(10,132,255,.22)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:.5px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+input[type=password],input[type=number]{font:inherit;font-size:17px;padding:11px 14px;border:0;border-radius:12px;background:var(--fill);color:var(--ink)}
+button{font:inherit;font-weight:600;border-radius:12px;padding:10px 16px;border:0;background:var(--bluebg);color:var(--blue);cursor:pointer;min-height:42px}
+button:active{opacity:.7}
+button.pri{background:var(--blue);color:#fff}
+button.danger{background:var(--redbg);color:var(--red)}
+button.danger.fill{background:var(--red);color:#fff}
+button[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.state{padding:14px 16px;border-radius:14px;font-weight:600;margin-bottom:14px}
+.state.open{background:var(--okbg);color:var(--ok)}
+.state.stopped{background:var(--warnbg);color:var(--warn)}
+.state.pub{background:var(--bluebg);color:var(--blue)}
+.codebar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:0 0 14px;padding:14px 18px;border-radius:16px;background:var(--card);font-weight:600;font-size:17px}
+.codeval{font:700 32px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;user-select:all;color:var(--ink)}
+.codebar.missing{background:var(--redbg);color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--fill);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:26px;font-weight:700;color:var(--ink)}
+.kpi small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 10px;border-bottom:.5px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--fill);position:sticky;top:0;font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+tr.alert td{background:var(--warnbg)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.t-rendu{background:var(--okbg);color:var(--ok)}.t-cours{background:var(--bluebg);color:var(--blue)}.t-abs{background:var(--fill);color:var(--muted)}
+.detail{background:var(--fill);padding:12px 14px;border-radius:14px}
+.q{border-radius:14px;padding:11px 13px;margin:8px 0;background:var(--card);box-shadow:inset 0 0 0 .5px var(--line)}
+.q.full{box-shadow:inset 4px 0 0 #34c759}.q.zero{box-shadow:inset 4px 0 0 #ff9500}
+.q .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.q small{color:var(--muted)}
+.msg{margin:10px 0;padding:11px 14px;border-radius:12px;background:var(--redbg);color:var(--red)}
+.muted{color:var(--muted)}
+.alertbar{position:sticky;top:60px;z-index:19;background:#D70015;color:#fff;font-weight:700;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.live{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:#D70015;color:#fff;font-size:12px;font-weight:700}
+.alertbar[hidden],#list[hidden]{display:none}
+textarea{font:13px/1.4 ui-monospace,Menlo,monospace;width:100%;min-height:220px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:10px}
+input[type=text],input[type=date],input[type=time],select{font:inherit;font-size:16px;padding:9px 12px;border:0;border-radius:10px;background:var(--fill);color:var(--ink)}
+.lbl{display:block;font-weight:600;font-size:14px;color:var(--muted);margin:12px 0 4px}
+.trow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-top:.5px solid var(--line)}
+.trow:first-child{border-top:0}
+.ok{color:var(--ok);font-weight:600}
+.raw{color:#1D4ED8;font-weight:700}.v20{color:#B42318;font-weight:700}
+@media (prefers-color-scheme:dark){.raw{color:#7aa2ff}.v20{color:#ff7a6b}}
+.scroll{overflow:auto;-webkit-overflow-scrolling:touch}
+.loginbox{max-width:420px;margin:24px auto}.loginbox input{width:100%;margin:6px 0 12px}.loginbox button{width:100%}
+@media print{header,.noprint{display:none!important}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header><h1 id="h1">Tests en ligne</h1><div class="row noprint" id="topbtns" hidden>
+  <button id="btnSound">🔔 Alerte sonore : activée</button><button id="btnRefresh">Actualiser</button><a href="/prof"><button type="button">Console</button></a></div></header>
+<main>
+  <div id="login" class="card" hidden>
+    <div class="loginbox"><h2>Espace enseignant</h2>
+    <form id="lgForm" hidden><label class="lbl" for="lgCode">Code enseignant de ce test</label>
+      <input id="lgCode" type="password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      <button class="pri" type="submit">Ouvrir la console du test</button></form>
+    <div id="lgMsg" class="msg" hidden></div>
+    <p class="muted">Pour tous les tests et les réglages : <a href="/prof">console enseignant MCO-Prof</a>.</p></div>
+  </div>
+  <div id="alertBar" class="alertbar" hidden role="alert"></div>
+  <div id="list" hidden></div>
+  <div id="app" hidden>
+    <div id="codebar" class="codebar" hidden></div>
+    <div id="state" class="state"></div>
+    <div class="card"><div class="kpis" id="kpis"></div><p class="muted" id="slots" style="margin:10px 0 0"></p></div>
+    <div class="card noprint"><div class="row">
+      <button id="btnStop" class="danger">Arrêter le test</button>
+      <button id="btnPub" class="danger fill">Clôturer et publier la correction</button>
+      <button id="btnXlsx" class="pri">Exporter en Excel</button>
+      <button id="btnPrintRes">Imprimer les résultats</button>
+      <button id="btnPrintTest">Imprimer le test (papier)</button>
+      <button id="btnPrintKey">Imprimer le corrigé</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">« Arrêter » : plus aucun démarrage, les copies en cours sont rendues telles qu'enregistrées, le corrigé reste masqué. « Clôturer et publier » est définitif : il arrête le test puis ouvre le corrigé aux seuls élèves qui ont rendu leur copie. Pour les absents (rattrapage papier), ne clôturez qu'après avoir corrigé leurs copies.</p>
+    <div id="confirmBox" class="msg" hidden></div></div>
+    <div class="card"><h2>Suivi en direct</h2><div style="overflow:auto"><table id="tbl"></table></div><p id="legend" class="muted" hidden></p><p class="muted">Appels, notifications et mises en veille comptent aussi comme incidents : un chiffre isolé ne prouve pas une fraude.</p></div>
+    <div id="detailBox" class="card" hidden></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr = n => n === null || n === undefined ? '—' : String(Math.round(n * 100) / 100).replace('.', ',');
+const dt = ms => ms ? new Date(ms).toLocaleString('fr-FR', { timeZone:'Europe/Paris', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' }) : '';
+const hm = ms => ms ? new Date(ms).toLocaleTimeString('fr-FR', { timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit' }) : '';
+const TK = 'mco-prof-token';
+const TID = (new URLSearchParams(location.search).get('id') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+const TKT = 'mco-test-token:' + TID;
+let TOKEN = ''; try { TOKEN = localStorage.getItem(TK) || (TID && sessionStorage.getItem(TKT)) || ''; } catch(_) {}
+let OV = null, timer = null;
+
+async function api(path, body){
+  if(TID) path = path.replace('/api/prof/', '/api/prof/test/');
+  const q = TID && !path.endsWith('/tests') ? (path.includes('?') ? '&' : '?') + 'id=' + encodeURIComponent(TID) : '';
+  const o = { headers: { Authorization: 'Bearer ' + TOKEN } };
+  if(body !== undefined){ o.method = 'POST'; o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(Object.assign({ id: TID }, body)); }
+  const r = await fetch(path + q, o); let j = {}; try { j = await r.json(); } catch(_) {}
+  if(!r.ok){ const e = new Error(j.message || 'Erreur'); e.status = r.status; e.j = j; throw e; }
+  return j;
+}
+/* ---------- alerte sonore à chaque nouvel incident ---------- */
+let SOUND = true, AC = null, SEEN = null; const BASE_TITLE = document.title;
+function beeps(){ if(!SOUND) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); [0, .28, .56].forEach(d => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; g.gain.value = .25; o.connect(g); g.connect(AC.destination); o.start(AC.currentTime + d); o.stop(AC.currentTime + d + .16); }); } catch(_) {} }
+function checkAlerts(){
+  const cur = {}; OV.students.forEach(s => { if(s.exits) cur[s.n] = s.exits; });
+  if(SEEN){ const fresh = OV.students.filter(s => (cur[s.n] || 0) > (SEEN[s.n] || 0));
+    if(fresh.length){ const s = fresh[0], nat = Object.keys(s.byKind || {}).map(k => KL[k] || k).join(', ');
+      const b = $('#alertBar'); b.hidden = false; b.textContent = `Nouvel incident : ${s.n} (${nat})`; beeps(); document.title = '🔔 ' + BASE_TITLE; } }
+  SEEN = cur;
+}
+const KL = { hidden: 'page quittée', focus: 'focus perdu', window: 'fenêtre réduite', fullscreen: 'plein écran quitté' };
+$('#btnSound').onclick = () => { SOUND = !SOUND; $('#btnSound').textContent = '🔔 Alerte sonore : ' + (SOUND ? 'activée' : 'coupée'); if(SOUND) beeps(); };
+$('#alertBar').onclick = () => { $('#alertBar').hidden = true; document.title = BASE_TITLE; };
+$('#btnRefresh').onclick = () => start();
+
+function showLogin(){ $('#login').hidden = false; $('#app').hidden = true; $('#lgForm').hidden = !TID; }
+$('#lgForm').onsubmit = async e => {
+  e.preventDefault(); const m = $('#lgMsg'); m.hidden = true;
+  try {
+    const r = await fetch('/api/prof/test/login', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: TID, password: $('#lgCode').value }) }), j = await r.json();
+    if(!r.ok) throw new Error(j.message || 'Connexion impossible.');
+    TOKEN = j.token; try { sessionStorage.setItem(TKT, TOKEN); } catch(_) {}
+    $('#lgCode').value = ''; $('#login').hidden = true; start();
+  } catch(err){ m.hidden = false; m.textContent = err.message; }
+};
+async function start(){
+  if(!TOKEN){ showLogin(); return; }
+  try {
+    if(!TID){ await showList(); return; }
+    $('#app').hidden = false; $('#topbtns').hidden = false;
+    await refresh(); clearInterval(timer); timer = setInterval(refresh, 5000);
+  } catch(e){ if(e.status === 401){ try { localStorage.removeItem(TK); sessionStorage.removeItem(TKT); } catch(_) {} TOKEN = ''; showLogin(); } else { alert(e.message); } }
+}
+start();
+
+const esc2 = esc;
+async function showList(){
+  const r = await api('/api/prof/tests'); $('#list').hidden = false; $('#topbtns').hidden = false;
+  $('#h1').textContent = 'Tests en ligne';
+  const lines = r.tests.map(t => `<div class="trow"><div><b>${esc(t.title)}</b><br><span class="muted">${esc(t.id)} · ${t.classes.map(esc).join(', ')} · ${t.nq} questions · ${t.slot.state === 'tbd' ? 'créneau à fixer' : esc(t.slot.date) + ' ' + esc(t.slot.open) + '–' + esc(t.slot.close)} · ${t.done} rendues / ${t.started} commencées${t.published ? ' · corrigé publié' : t.stopped ? ' · arrêté' : ''}${t.hasCode ? '' : ' · <b style="color:var(--red)">code à définir</b>'}</span></div>
+    <div class="row"><a href="?id=${encodeURIComponent(t.id)}"><button class="pri" type="button">Ouvrir</button></a><button type="button" data-edit="${esc(t.id)}">Réglages</button></div></div>`).join('');
+  $('#list').innerHTML = `<div class="card"><h2>Tests en ligne</h2>${lines || '<p class="muted">Aucun test pour le moment.</p>'}<div class="row" style="margin-top:12px"><button id="btnNew" class="pri" type="button">Nouveau test</button></div></div><div id="form"></div>`;
+  $('#btnNew').onclick = () => openForm(null, r.classes);
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = async () => { const c = await api('/api/prof/test/config?id=' + encodeURIComponent(b.dataset.edit)); openForm(c, r.classes); });
+}
+function openForm(c, classes){
+  const cfg = c ? c.cfg : { title: '', subtitle: 'Listening comprehension', duree_min: 60, leave_alert: 2, video: { host: '', id: '' }, slot: { date: '', open: '', close: '' }, questions: [] };
+  const sel = new Set(c ? c.classes : []);
+  const meta = Object.assign({}, cfg); delete meta.questions;
+  $('#form').innerHTML = `<div class="card"><h2>${c ? 'Réglages du test' : 'Nouveau test'}</h2>
+    <label class="lbl">Identifiant (adresse : test.html?id=…)</label><input id="fId" type="text" value="${c ? esc(c.id) : ''}" ${c ? 'disabled' : ''} placeholder="china-social-credit">
+    <label class="lbl">Classes concernées</label><div class="row">${classes.map(x => `<label><input type="checkbox" data-cl="${esc(x)}" ${sel.has(x) ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
+    <label class="lbl">Code d'accès (3 à 12 lettres ou chiffres) ${c && c.code ? '— laisser vide pour le conserver' : ''}</label><input id="fCode" type="text" autocomplete="off" value="" placeholder="${c && c.code ? '••••' : 'à communiquer aux élèves'}">
+    <label class="lbl">Code enseignant propre à ce test (facultatif) — laisser vide pour le conserver</label><input id="fProf" type="password" autocomplete="new-password" value="">
+    <label class="lbl">Réglages (JSON : titre, sous-titre, durée, vidéo, créneau)</label><textarea id="fMeta" spellcheck="false">${esc(JSON.stringify(meta, null, 2))}</textarea>
+    <label class="lbl">Questions (JSON ; barème total = 20 points, sauf vocabulaire : 1 point par question)</label><textarea id="fQ" spellcheck="false" style="min-height:260px">${esc(JSON.stringify(cfg.questions, null, 1))}</textarea>
+    <div id="fMsg" class="msg" hidden></div>
+    <div class="row" style="margin-top:12px"><button id="fSave" class="pri" type="button">Enregistrer</button><button id="fCancel" type="button">Fermer</button></div></div>`;
+  $('#fCancel').onclick = () => $('#form').innerHTML = '';
+  $('#fSave').onclick = async () => {
+    const m = $('#fMsg'); m.hidden = true;
+    try {
+      const meta2 = JSON.parse($('#fMeta').value), qs = JSON.parse($('#fQ').value); meta2.questions = qs;
+      const classes2 = [...document.querySelectorAll('[data-cl]')].filter(x => x.checked).map(x => x.dataset.cl);
+      const r2 = await api('/api/prof/test/save', { id: $('#fId').value, classes: classes2, cfg: meta2, code: $('#fCode').value, prof_code: $('#fProf').value });
+      m.hidden = false; m.className = 'msg ok'; m.textContent = r2.created ? 'Test créé.' : 'Réglages enregistrés.'; showList();
+    } catch(e){ m.hidden = false; m.className = 'msg'; m.textContent = e.message; }
+  };
+  $('#form').scrollIntoView({ behavior: 'smooth' });
+}
+const conv = () => OV.maxPts > 20;   // note brute (bleu) et note sur 20 (rouge) dès que le barème dépasse 20 points
+const slotTxt = s => s.state === 'tbd' ? 'Créneau à préciser' : `Créneau : ${s.date} de ${s.open} à ${s.close} — ${{before:'avant ouverture', open:'ouvert', closed:'fermé'}[s.state]}`;
+async function refresh(){
+  try { OV = await api('/api/prof/overview'); } catch(e){ if(e.status === 401) location.reload(); return; }
+  $('#h1').textContent = OV.title + ' — console';
+  const st = $('#state');
+  if(OV.published){ st.className = 'state pub'; st.textContent = `Test clos — corrigé publié (${dt(OV.published_at)})`; }
+  else if(OV.stopped){ st.className = 'state stopped'; st.textContent = `Test arrêté (${dt(OV.stopped_at)}) — corrigé non publié`; }
+  else { st.className = 'state open'; st.textContent = 'Test ouvert (selon le créneau)'; }
+  const cb = $('#codebar'); cb.hidden = false;
+  if(OV.code){ cb.className = 'codebar'; cb.innerHTML = 'Code d\u2019acc\u00e8s du test (\u00e0 donner aux \u00e9l\u00e8ves) : <span class="codeval" id="codeval"></span>'; $('#codeval').textContent = OV.code; }
+  else { cb.className = 'codebar missing'; cb.textContent = 'Code d\u2019acc\u00e8s non configur\u00e9 : le d\u00e9finir dans la liste des tests (modifier le test)'; }
+  checkAlerts();
+  const c = OV.counts;
+  $('#kpis').innerHTML = [[`${c.rendu} / ${c.total}`, 'copies rendues'], [c.enCours, 'en cours'], [c.absent, 'absents'], [c.moyenne === null ? '—' : conv() ? `<span class="raw">${fr(c.moyenneBrute)} / ${OV.maxPts}</span><br><span class="v20">${fr(c.moyenne)} / 20</span>` : fr(c.moyenne) + ' / 20', 'moyenne'], [c.alertes ? '⚠ ' + c.alertes : '0', `alertes (> ${OV.exitsMax} incidents)`]].map(([b, s]) => `<div class="kpi"><b>${b}</b><small>${s}</small></div>`).join('');
+  $('#slots').textContent = slotTxt(OV.slot) + `   •   durée : ${OV.duree} min par élève`;
+  $('#btnStop').disabled = OV.stopped; $('#btnPub').disabled = OV.published;
+  $('#tbl').innerHTML = '<tr><th>Nom</th><th>Statut</th>' + (conv() ? `<th>Total /${OV.maxPts}</th><th>Sur 20</th>` : '<th>Note /20</th>') + '<th>Incidents</th><th>Début</th><th>Rendu</th><th></th></tr>' + OV.students.map(s => {
+    const tag = s.status === 'rendu' ? 't-rendu' : s.status === 'en cours' ? 't-cours' : 't-abs';
+    const k = s.kind === 'auto' ? ' (auto)' : s.kind === 'stopped' ? ' (arrêt)' : '';
+    return `<tr class="${s.alert ? 'alert' : ''}" data-n="${esc(s.n)}"><td>${esc(s.n)}</td><td><span class="tag ${tag}">${s.status}${k}</span></td>
+      ${conv() ? `<td class="raw">${s.total === null || s.total === undefined ? '' : fr(s.total)}</td><td class="v20">${s.half20 === null || s.half20 === undefined ? '' : fr(s.half20)}</td>` : `<td>${s.half20 === null || s.half20 === undefined ? '' : fr(s.half20) + ' <span class="muted">(' + fr(s.total20) + ')</span>'}</td>`}
+      <td>${s.exits ? (s.alert ? '⚠ ' : '') + s.exits + ' <span class="muted">(' + s.exitSec + ' s · ' + Object.keys(s.byKind || {}).map(k => KL[k] || k).join(', ') + ')</span>' : ''}${s.live ? ' <span class="live">● incident en cours</span>' : ''}</td><td>${hm(s.started)}</td><td>${hm(s.submitted)}</td>
+      <td>${s.status === 'absent' ? '' : `<button data-det="${esc(s.n)}">Détail</button>`}</td></tr>`;
+  }).join('');
+  $('#legend').hidden = !conv(); $('#legend').textContent = `En bleu : note sur ${OV.maxPts} · en rouge : note convertie sur 20`;
+  document.querySelectorAll('button[data-det]').forEach(b => b.onclick = () => showDetail(b.dataset.det, true));
+  if(OPEN && !$('#detailBox').contains(document.activeElement)) await showDetail(OPEN, false);   // ne pas écraser une saisie en cours
+}
+
+let OPEN = null;
+async function showDetail(name, user){
+  const box = $('#detailBox');
+  if(user && OPEN === name){ OPEN = null; box.hidden = true; return; }
+  OPEN = name;
+  let d; try { d = await api('/api/prof/attempt?name=' + encodeURIComponent(name)); } catch(_) { OPEN = null; box.hidden = true; return; }
+  d.exits = (d.incidents || []).map(x => ({ out: x.t, dur: (x.d || 0) * 1000, k: x.k }));
+  const keep = box.querySelector('input:focus') ? box.querySelector('input:focus').dataset.ov : null;
+  box.hidden = false;
+  box.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(d.name)} </h2><button id="dClose" class="noprint">Fermer</button></div>
+    <p>Attestation : ${dt(d.attest) || '—'} — ${conv() ? `<span class="raw">${fr(d.total)} / ${d.max}</span> · <span class="v20">${fr(d.half20)} / 20</span>` : `total ${fr(d.total)} pts, soit ${fr(d.total20)} / 20 (affiché ${fr(d.half20)})`}.
+    ${d.status === 'done' ? `<button class="noprint" id="dPrint">Imprimer cette copie</button>` : '<span class="muted">Copie en cours.</span>'}</p>
+    ${d.exits.length ? `<p>Incidents : ${d.exits.map(x => `${hm(x.out)} ${KL[x.k] || x.k} (${Math.round(x.dur / 1000)} s)`).join(' ; ')}</p>` : '<p class="muted">Aucun incident.</p>'}
+    ${d.questions.map(q => {
+      const full = q.got >= q.pts - 0.0001, zero = q.got <= 0.0001;
+      if(q.kind === 'text') return `<div class="q ${full ? 'full' : 'zero'}"><div class="h"><span>${q.pos}. ${esc(q.prompt)}</span><span>${full ? '✓' : '✗'}</span></div>
+        <div><b>${esc(q.text) || '<span class="muted">Sans réponse</span>'}</b>${q.override !== null ? ' <small>(corrigé à la main)</small>' : ''}</div>${full ? '' : `<div><small>Attendu :</small> ${esc(q.ans)}</div>`}
+        ${d.status === 'done' ? `<div class="noprint row" style="margin-top:6px"><button data-pt="${q.id}" data-v="${full ? 0 : q.pts}">${full ? 'Compter faux' : 'Compter juste'}</button>${q.override !== null ? `<button data-reset="${q.id}">Rétablir</button>` : ''}</div>` : ''}</div>`;
+      return `<div class="q ${full ? 'full' : zero ? 'zero' : ''}"><div class="h"><span>Question ${q.id}</span><span>${fr(q.got)} / ${fr(q.pts)}${q.override !== null ? ' <small>(corrigé à la main ; auto : ' + fr(q.auto) + ')</small>' : ''}</span></div>
+        <div><small>Réponse de l'élève :</small> ${esc(q.text) || '<span class="muted">—</span>'}</div>
+        <div><small>Attendu :</small> ${esc(q.ans)}</div>
+        <div class="noprint" style="margin-top:6px"><input type="number" step="0.01" min="0" max="${q.pts}" value="${q.override !== null ? q.override : ''}" placeholder="points" style="width:90px" data-ov="${q.id}">
+          <button data-set="${q.id}">Enregistrer</button> <button data-reset="${q.id}">Rétablir</button></div></div>`;
+    }).join('')}`;
+  $('#dClose').onclick = () => { OPEN = null; box.hidden = true; };
+  box.querySelectorAll('[data-set]').forEach(b => b.onclick = async () => { await api('/api/prof/override', { name, q: +b.dataset.set, pts: box.querySelector(`[data-ov="${b.dataset.set}"]`).value }); refresh(); });
+  box.querySelectorAll('[data-pt]').forEach(b => b.onclick = async () => { await api('/api/prof/override', { name, q: +b.dataset.pt, pts: +b.dataset.v }); refresh(); });
+  box.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => { await api('/api/prof/override', { name, q: +b.dataset.reset, pts: null }); refresh(); });
+  const pb = $('#dPrint'); if(pb) pb.onclick = () => printCopy(d);
+  if(user) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- confirmations ---------- */
+function confirmBox(text, label, fn){
+  const b = $('#confirmBox'); b.hidden = false;
+  b.innerHTML = `${esc(text)} <div class="row" style="margin-top:8px"><button id="cNo">Annuler</button><button id="cYes" class="danger fill">${esc(label)}</button></div>`;
+  $('#cNo').onclick = () => b.hidden = true;
+  $('#cYes').onclick = async () => { b.hidden = true; await fn(); refresh(); };
+}
+$('#btnStop').onclick = () => confirmBox("Arrêter le test ? Plus aucun élève ne pourra commencer ; les copies en cours seront rendues telles qu'enregistrées. Le corrigé restera masqué.", 'Arrêter le test', () => api('/api/prof/stop', {}));
+$('#btnPub').onclick = () => confirmBox("Clôturer et publier la correction ? Action définitive : le test est arrêté puis le corrigé s'ouvre aux élèves qui ont rendu leur copie. Les absents ne le verront pas.", 'Clôturer et publier', () => api('/api/prof/publish', {}));
+
+/* ---------- impressions : PDF construit directement (aucune boîte d'impression du navigateur : ni en-tête, ni pied de page, ni adresse). RÈGLE : le corrigé ne porte NI jour NI heure d'impression ; aucun /Info (CreationDate/ModDate) dans le fichier. ---------- */
+const PDFX = (() => {
+  const W = 595.28, H = 841.89, cv = document.createElement('canvas').getContext('2d');
+  const MAP = {'’':'\x92','‘':'\x91','“':'\x93','”':'\x94','–':'\x96','—':'\x97','…':'\x85','€':'\x80','→':'->','☑':'[x]','☐':'[ ]','⚠':'(!)','✓':'v',' ':' ',' ':' ','−':'-','•':'\x95'};
+  const wa = s => { let o = ''; for(const ch of String(s)){ if(MAP[ch] !== undefined) o += MAP[ch]; else o += ch.codePointAt(0) < 256 ? ch : '?'; } return o; };
+  const meas = (s, sz, st) => { cv.font = (st === 'b' ? 'bold ' : st === 'i' ? 'italic ' : '') + sz + 'px Arial, Helvetica, sans-serif'; return cv.measureText(s).width; };
+  const wrap = (text, width, sz, st) => { const out = []; let cur = ''; for(const w of String(text).split(/\s+/).filter(Boolean)){ const t = cur ? cur + ' ' + w : w; if(cur && meas(t, sz, st) > width){ out.push(cur); cur = w; } else cur = t; } if(cur) out.push(cur); return out.length ? out : ['']; };
+  /* units : tableau d'unités insécables ; chaque unité = tableau de blocs {k:'h1'|'h2'|'p'|'o'|'row', t, st, cells:[[x, texte, st]]} */
+  function layout(units, o){
+    const { cols, size, mx, my, gap } = o, cw = (W - 2 * mx - (cols - 1) * gap) / cols, ch = H - 2 * my;
+    const pages = [{ ops: [] }]; let c = 0, y = 0;
+    const adv = () => { c++; if(c >= cols){ pages.push({ ops: [] }); c = 0; } y = 0; };
+    units.forEach(u => {
+      const L = [];
+      u.forEach(b => {
+        const sz = b.k === 'h1' ? size * 1.5 : b.k === 'h2' ? size * 1.12 : size, st = b.st || (b.k === 'h1' || b.k === 'h2' ? 'b' : ''), ind = b.k === 'o' ? size * 1.2 : 0;
+        if(b.k === 'row') L.push({ sz, st, cells: b.cells, h: sz * 1.3 });
+        else wrap(b.t, cw - ind, sz, st).forEach(t => L.push({ t, sz, st, ind, h: sz * 1.25 }));
+        if(b.k === 'h2') L.push({ rule: true, h: size * 0.35 });
+        if(b.k === 'h1') L.push({ h: size * 0.6 });
+      });
+      const total = L.reduce((a, l) => a + l.h, 0);
+      if(y > 0 && y + total > ch && total <= ch) adv();
+      L.forEach(l => {
+        if(y + l.h > ch) adv();
+        const x0 = mx + c * (cw + gap), base = H - my - y - l.h * 0.78;
+        if(l.rule) pages[pages.length - 1].ops.push({ rule: true, x1: x0, x2: x0 + cw, y: H - my - y - 1 });
+        else if(l.cells) l.cells.forEach(([cx, t, st]) => pages[pages.length - 1].ops.push({ x: x0 + cx, y: base, t, sz: l.sz, st: st || l.st }));
+        else if(l.t !== undefined) pages[pages.length - 1].ops.push({ x: x0 + (l.ind || 0), y: base, t: l.t, sz: l.sz, st: l.st });
+        y += l.h;
+      });
+      y += size * 0.7;
+    });
+    return pages;
+  }
+  function render(pages){
+    const esc = s => wa(s).replace(/[\\()]/g, m => '\\' + m);
+    let out = '%PDF-1.4\n'; const off = [];
+    const obj = (n, body) => { off[n] = out.length; out += n + ' 0 obj\n' + body + '\nendobj\n'; };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + pages.map((p, i) => (6 + 2 * i) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>');
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    obj(5, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>');
+    pages.forEach((p, i) => {
+      const n = 6 + 2 * i;
+      let s = '';
+      p.ops.forEach(op => {
+        if(op.rule) s += '0.4 w ' + op.x1.toFixed(2) + ' ' + op.y.toFixed(2) + ' m ' + op.x2.toFixed(2) + ' ' + op.y.toFixed(2) + ' l S\n';
+        else s += 'BT /F' + (op.st === 'b' ? 2 : op.st === 'i' ? 3 : 1) + ' ' + op.sz.toFixed(2) + ' Tf ' + op.x.toFixed(2) + ' ' + op.y.toFixed(2) + ' Td (' + esc(op.t) + ') Tj ET\n';
+      });
+      obj(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>');
+      obj(n + 1, '<< /Length ' + s.length + ' >>\nstream\n' + s + 'endstream');
+    });
+    const N = 5 + 2 * pages.length, xr = out.length;
+    out += 'xref\n0 ' + (N + 1) + '\n0000000000 65535 f \n';
+    for(let i = 1; i <= N; i++) out += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+    out += 'trailer\n<< /Size ' + (N + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
+    const b = new Uint8Array(out.length); for(let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+    return b;
+  }
+  function save(bytes, name){
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 5000);
+  }
+  /* o : { cols, size (ou fit:[max,min,pagesMax]), mx, my, gap } */
+  function make(units, o, name){
+    let pages;
+    if(o.fit){ for(let s = o.fit[0]; s >= o.fit[1]; s -= 0.25){ pages = layout(units, { ...o, size: s }); if(pages.length <= o.fit[2]) break; } }
+    else pages = layout(units, o);
+    save(render(pages), name);
+    return pages.length;
+  }
+  return { make };
+})();
+const plain = h => { const d = new DOMParser().parseFromString('<body>' + String(h || '').replace(/<\/(p|div|li)>|<br\s*\/?>/gi, ' ') + '</body>', 'text/html'); return d.body.textContent.replace(/\s+/g, ' ').trim(); };
+const slug = s => String(s || 'test').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const KEEP = { mx: 40, my: 40, gap: 22 };
+/* vocabulaire : une ligne par question */
+const short = p => p.replace(/^Traduire en anglais(?: \(1 seule proposition\))? : /, '').replace(/ \(1 seule proposition\)$/, '');
+/* réponses longues : réparties sur plusieurs lignes, coupées entre deux variantes */
+const split = (t, n) => String(t).split(' / ').reduce((o, x) => { const l = o.length - 1; if(l >= 0 && (o[l] + ' / ' + x).length <= n) o[l] += ' / ' + x; else { if(l >= 0) o[l] += ' /'; o.push(x); } return o; }, []);
+function vocUnits(qs, title, sub, right){
+  const u = [[{ k: 'h1', t: title }, ...sub.map(t => ({ k: 'p', t }))]];
+  qs.forEach((q, i) => { const [first, ...more] = right(q); u.push([{ k: 'row', cells: [[0, (i + 1) + '.'], [20, short(q.prompt)], ...first] }, ...more.map(c => ({ k: 'row', cells: c }))]); });
+  return u;
+}
+const VK = { cols: 1, mx: 36, my: 30, gap: 0 };
+function keyUnits(full, withKey){
+  const tk = ok => withKey ? (ok ? '☑' : '☐') : '☐';
+  return full.map(q => {
+    const u = [{ k: 'h2', t: 'Question ' + q.id + ' (' + fr(q.pts) + ' pt)' }];
+    const opts = (arr, getOk) => arr.forEach(o => u.push({ k: 'o', t: tk(getOk(o)) + ' ' + o.t, st: withKey && getOk(o) ? 'b' : '' }));
+    if(q.kind === 'mcq'){
+      if(q.prompt) u.push({ k: 'p', t: plain(q.prompt) });
+      q.subs.forEach(s => { if(s.prompt) u.push({ k: 'p', t: plain(s.prompt), st: 'i' }); if(s.max > 1) u.push({ k: 'p', t: (withKey ? '(' + s.max + ' réponses)' : 'Choose ' + s.max + ' answers.'), st: 'i' }); opts(s.options, o => !!o.ok); });
+    } else if(q.kind === 'tf'){
+      u.push({ k: 'p', t: plain(q.prompt) });
+      q.items.forEach((it, i) => { u.push({ k: 'p', t: String.fromCharCode(97 + i) + ') ' + it.t + (withKey ? ' — ' + (it.ans ? 'True' : 'False') : '  ☐ True  ☐ False'), st: withKey ? 'b' : '' }); if(!withKey) u.push({ k: 'p', t: 'Justification :', st: 'i' }); opts(it.jopts, o => !!o.ok); });
+    } else {
+      const doc = new DOMParser().parseFromString('<body>' + q.tpl + '</body>', 'text/html');
+      const ans = f => f.kind === 'select' ? f.ans : (Array.isArray(f.ans) ? f.ans[0] : f.ans);
+      const rows = [...doc.querySelectorAll('.mrow')];
+      if(rows.length){
+        const pr = doc.querySelector('.prompt'); if(pr) u.push({ k: 'p', t: pr.textContent.trim() });
+        rows.forEach((r, i) => { const sp = r.querySelector('span'); u.push({ k: 'p', t: (sp ? sp.textContent.trim() : '') + (withKey ? ' -> ' + ans(q.fields[i]) : '  ........................'), st: withKey ? 'b' : '' }); });
+        if(!withKey){ const f0 = q.fields[0]; if(f0 && f0.opts) u.push({ k: 'p', t: 'Choix : ' + f0.opts.join(' / '), st: 'i' }); }
+      } else {
+        const pr = doc.querySelector('.prompt'); if(pr){ u.push({ k: 'p', t: pr.textContent.trim() }); pr.remove(); }
+        let t = plain(doc.body.innerHTML.replace(/\[\[(\d+)\]\]/g, (m, i) => { const f = q.fields[+i]; return withKey ? '[' + ans(f) + ']' : '.........' + (f.kind === 'select' ? ' (' + f.opts.join(' / ') + ') ' : ''); }));
+        u.push({ k: 'p', t, st: withKey ? 'b' : '' });
+      }
+    }
+    return u;
+  });
+}
+$('#btnPrintRes').onclick = () => {
+  const v = x => x === null || x === undefined ? '' : fr(x);
+  const rows = OV.students.map(s => ({ k: 'row', cells: [[0, s.n], [210, String(s.status)], ...(conv() ? [[280, v(s.total)]] : []), [350, v(s.half20)], [420, String(s.exits || '') + (s.alert ? ' (!)' : '')]] }));
+  const units = [[{ k: 'h1', t: OV.title + ' — résultats' }, { k: 'p', t: 'Imprimé le ' + dt(Date.now()) + '. Moyenne : ' + (OV.counts.moyenne === null ? '—' : (conv() ? fr(OV.counts.moyenneBrute) + ' / ' + OV.maxPts + ', soit ' : '') + fr(OV.counts.moyenne) + ' / 20') + '.' }, { k: 'row', cells: [[0, 'Nom', 'b'], [210, 'Statut', 'b'], ...(conv() ? [[280, 'Total /' + OV.maxPts, 'b']] : []), [350, 'Note /20', 'b'], [420, 'Incidents', 'b']] }]];
+  rows.forEach(r => units.push([r]));
+  PDFX.make(units, { cols: 1, size: 10, ...KEEP, mx: 50 }, 'Resultats_' + slug(OV.title) + '.pdf');
+};
+$('#btnPrintTest').onclick = async () => {
+  const k = await api('/api/prof/key');
+  if(OV.type === 'vocab') return PDFX.make(vocUnits(k.full, OV.title, ['Nom et prénom : ______________________________________        Note : ______ / ' + OV.maxPts, 'Traduire en anglais, sauf consigne contraire. Une seule proposition par ligne.'], () => [[[345, '_'.repeat(36)]]]), { ...VK, fit: [10, 7.5, 1] }, 'Test_papier_' + slug(OV.title) + '.pdf');
+  const units = keyUnits(k.full, false);
+  units.unshift([{ k: 'h1', t: OV.title + ' — version papier (sans réponses)' }, { k: 'p', t: 'Nom : ____________________' }]);
+  PDFX.make(units, { cols: 1, size: 10.5, ...KEEP, mx: 50 }, 'Test_papier_' + slug(OV.title) + '.pdf');
+};
+$('#btnPrintKey').onclick = async () => {
+  const k = await api('/api/prof/key');
+  if(OV.type === 'vocab') return PDFX.make(vocUnits(k.full, OV.title + ' — corrigé', [], q => split(q.ans || q.acc.join(' / '), 44).map(t => [[320, t, 'b']])), { ...VK, fit: [10, 7, 1] }, 'Corrige_' + slug(OV.title) + '.pdf');
+  const units = keyUnits(k.full, true);
+  units[0].unshift({ k: 'h1', t: OV.title + ' — corrigé' });
+  PDFX.make(units, { cols: 2, fit: [10.5, 5.5, 2], ...KEEP }, 'Corrige_' + slug(OV.title) + '.pdf');
+};
+function printCopy(d){
+  if(OV.type === 'vocab'){
+    const inc = d.exits.length ? ['Incidents : ' + d.exits.map(x => hm(x.out) + ' ' + (KL[x.k] || x.k) + ' (' + Math.round(x.dur / 1000) + ' s)').join(' ; ')] : [];
+    const u = vocUnits(d.questions, OV.title + ' — copie de ' + d.name, ['Note : ' + fr(d.total) + ' / ' + d.max + ', soit ' + fr(d.half20) + ' / 20', ...inc], q => { const ok = q.got >= q.pts - 0.0001; const a = ok ? [''] : split(q.ans, 27); return a.map((t, i) => i ? [[425, t]] : [[285, (q.text || '—').slice(0, 26)], [396, ok ? 'Juste' : 'Faux', ok ? '' : 'b'], [425, t]]); });
+    return PDFX.make(u, { ...VK, fit: [8.5, 6.5, 1] }, 'Copie_' + slug(d.name) + '.pdf');
+  }
+  const units = [[{ k: 'h1', t: OV.title + ' — copie de ' + d.name }, { k: 'p', t: 'Note : ' + fr(d.half20) + ' / 20 (exacte ' + fr(d.total20) + ') — attestation : ' + dt(d.attest) }]];
+  if(d.exits.length) units.push([{ k: 'p', t: 'Incidents : ' + d.exits.map(x => hm(x.out) + ' ' + (KL[x.k] || x.k) + ' (' + Math.round(x.dur / 1000) + ' s)').join(' ; ') }]);
+  d.questions.forEach(q => units.push([{ k: 'h2', t: 'Question ' + q.id + ' — ' + fr(q.got) + ' / ' + fr(q.pts) }, { k: 'p', t: 'Réponse : ' + (q.text || '—') }, { k: 'p', t: 'Attendu : ' + q.ans, st: 'b' }]));
+  PDFX.make(units, { cols: 1, size: 10, ...KEEP, mx: 50 }, 'Copie_' + slug(d.name) + '.pdf');
+}
+
+/* ---------- export Excel (écrit directement, sans bibliothèque) ---------- */
+const enc = new TextEncoder();
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for(let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files){
+  const parts = [], central = []; let off = 0;
+  const u16 = n => [n & 255, n >> 8 & 255], u32 = n => [n & 255, n >> 8 & 255, n >> 16 & 255, n >>> 24 & 255];
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const head = new Uint8Array([0x50,0x4b,3,4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+    parts.push(head, name, data);
+    central.push(new Uint8Array([0x50,0x4b,1,2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+    off += head.length + name.length + data.length;
+  });
+  const csize = central.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array([0x50,0x4b,5,6, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(csize), ...u32(off), 0,0]);
+  return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const col = i => { let s = ''; i++; while(i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const xe = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+function sheetXML(rows, widths){
+  const cells = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((c, ci) => {
+    if(c === null || c === undefined || c === '') return '';
+    const o = typeof c === 'object' ? c : { v: c, s: 0 }, ref = col(ci) + (ri + 1);
+    return typeof o.v === 'number' ? `<c r="${ref}" s="${o.s || 0}"><v>${o.v}</v></c>` : `<c r="${ref}" s="${o.s || 0}" t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${cells}</sheetData></worksheet>`;
+}
+function xlsx(sheets){
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8C9C4"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE9B0"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>`;
+  const files = [
+    { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+    { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', data: styles },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXML(s.rows, s.widths) }))
+  ];
+  return zip(files);
+}
+$('#btnXlsx').onclick = async () => {
+  const E = await api('/api/prof/export'), H = t => ({ v: t, s: 1 }), Q = E.questions;
+  const kind = { student: 'Envoi élève', auto: 'Envoi automatique (temps écoulé)', stopped: "Arrêt par l'enseignant" };
+  const head = ['Nom', 'Statut', "Mode d'envoi", 'Début', 'Rendu', 'Durée (min)', ...(E.maxPts > 20 ? ['Total /' + E.maxPts] : []), 'Total /20 (exact)', 'Note /20 (demi-point)', ...Q.map(q => `Q${q.id} (/${q.pts})`), 'Incidents', 'Durée des incidents (s)', 'Alerte', 'Détail des incidents', 'Attestation', ...Q.map(q => `Réponse Q${q.id}`)].map(H);
+  const rows = [head];
+  E.rows.forEach(r => {
+    if(r.status === 'absent'){ rows.push([r.n, 'absent']); return; }
+    rows.push([r.n, r.status, kind[r.kind] || '', dt(r.started), dt(r.submitted), r.dureeMin, ...(E.maxPts > 20 ? [r.total] : []), r.total20, r.half20,
+      ...Q.map(q => r.per[q.id]), r.exits, r.exitSec, r.alert ? { v: '⚠ oui', s: 3 } : 'non', { v: r.exitDetail, s: 4 }, dt(r.attest),
+      ...Q.map(q => ({ v: r.answers[q.id] || '', s: r.ok[q.id] ? 4 : 2 }))]);
+  });
+  const w1 = [30, 10, 26, 19, 19, 11, ...(E.maxPts > 20 ? [10] : []), 12, 13, ...Q.map(() => 9), 10, 12, 9, 34, 19, ...Q.map(() => 38)];
+  const s2 = [['Question', 'Type', 'Points', 'Énoncé', 'Réponse(s) attendue(s)'].map(H), ...Q.map(q => [q.id, q.kind === 'text' ? 'Traduction / saisie' : q.kind === 'mcq' ? 'Choix' : q.kind === 'tf' ? 'Vrai/faux + justification' : 'Listes / association', q.pts, { v: q.kind === 'text' ? q.prompt : '', s: 4 }, { v: q.expected, s: 4 }])];
+  const blob = xlsx([{ name: 'Résultats', rows, widths: w1 }, { name: 'Réponses attendues', rows: s2, widths: [10, 26, 9, 70, 70] }]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Resultats_' + slug(E.title) + '.xlsx'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+};
+</script>
+</body>
+</html>

@@ -48,3 +48,8 @@ CREATE TABLE IF NOT EXISTS throttle (
   fails INTEGER NOT NULL DEFAULT 0,
   locked_until TEXT
 );
+
+-- Module « Tests en ligne » (tests.js) : un test = des données, aucune nouvelle base ni nouveau Worker.
+-- Ces tables sont aussi créées automatiquement au premier appel (CREATE TABLE IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS tests (id TEXT PRIMARY KEY, titre TEXT NOT NULL, classes TEXT NOT NULL, cfg_json TEXT NOT NULL, code TEXT, stopped_at INTEGER, published_at INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, prof_hash TEXT);
+CREATE TABLE IF NOT EXISTS test_attempts (test_id TEXT NOT NULL, student_id INTEGER NOT NULL, nom TEXT NOT NULL, classe TEXT NOT NULL, started_at INTEGER NOT NULL, deadline INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'progress', order_json TEXT, answers_json TEXT, scores_json TEXT, overrides_json TEXT, incidents_json TEXT, attest_at INTEGER, submit_kind TEXT, submitted_at INTEGER, last_seen INTEGER, PRIMARY KEY (test_id, student_id));
