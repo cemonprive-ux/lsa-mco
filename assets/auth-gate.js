@@ -58,6 +58,13 @@ function post(path,body){
 function get(path){return fetch(API+path).then(function(r){return r.json()}).catch(function(){return{error:"reseau"}})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
+/* Session vérifiée : rôle et classe mis à disposition de la page (rubrique Tests filtrée par classe) */
+var CLK="lsa-mco-classe";
+function qui(role,classe){
+  window.LSA_USER={role:role,classe:classe||""};
+  try{if(role==="eleve"&&classe)localStorage.setItem(CLK,classe);else localStorage.removeItem(CLK)}catch(e){}
+  try{document.dispatchEvent(new Event("lsa-session"))}catch(e){}
+}
 /* ---------- vérification de la session ---------- */
 function unlock(){de.classList.remove("lsa-lock");var o=document.getElementById("lg");if(o)o.remove()}
 function check(){
@@ -66,11 +73,12 @@ function check(){
   post("/api/session",{token:t,page:file,titre:document.title,rubrique:RUB}).then(function(j){
     if(j.error==="reseau"){
       var ok=0;try{ok=+localStorage.getItem(OKKEY)||0}catch(e){}
-      if(Date.now()-ok<7*864e5){unlock();return}
+      if(Date.now()-ok<7*864e5){var c="";try{c=localStorage.getItem(CLK)||""}catch(e){}if(c)qui("eleve",c);unlock();return}
       return login({msg:"Connexion au serveur impossible. Vérifie ta connexion Internet puis réessaie.",retry:true});
     }
     if(j.ok){
       try{localStorage.setItem(OKKEY,String(Date.now()))}catch(e){}
+      qui(j.role,j.classe);
       unlock();
       if(j.role==="eleve"){track(t,j.vue);addLogout(j.nom)}
       return;

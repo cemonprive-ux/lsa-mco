@@ -140,7 +140,7 @@ main{padding:34px 40px 40px}
 @media(max-width:430px){.tabs a{font-size:9.5px;letter-spacing:-.1px;white-space:normal;text-align:center;line-height:1.05;justify-content:flex-start;padding:8px 1px 0;gap:2px}}
 @media(max-width:380px){.tabs a{font-size:9px}main{padding-left:12px;padding-right:12px}}
 </style>
-<script src="assets/auth-gate.js?v=3"></script><script src="assets/app-nav.js?v=2026-11-29.1"></script>
+<script src="assets/auth-gate.js?v=4"></script><script src="assets/app-nav.js?v=2026-11-29.1"></script>
 </head>
 <body>
 <div class="app">
@@ -186,11 +186,13 @@ const VO=[
 /* Grammaire : ajouter ici les leçons et exercices au format {k:'gr',t:'Titre',d:'Description',h:'adresse'} */
 const GR=[{k:'gr',t:'Coach de grammaire',d:'Leçons animées et exercices de grammaire anglaise (niveau B2) : choisis un point, révise la leçon, puis entraîne-toi.',h:'coach-grammaire.html'}];
 const TE=[
-/* Tests : ajouter ici les tests, au format {k:'tests',t:'Titre',d:'Description',h:'adresse',from:'date ISO avec décalage'} ; « from » = date et heure d'apparition (facultatif) */
-{k:'tests',t:'Test de Business English 2 – Chapitre 1 · MCO 1',d:'Vocabulaire · lundi 4 janvier, 9 h – 9 h 45',h:'test.html?id=be2-ch1-mco1',from:'2027-01-04T08:55:00+01:00'},
-{k:'tests',t:'Test de Business English 2 – Chapitre 1 · MCO 2',d:'Vocabulaire · mardi 5 janvier, 14 h – 14 h 45',h:'test.html?id=be2-ch1-mco2',from:'2027-01-05T13:55:00+01:00'}
+/* Tests : ajouter ici les tests, au format {k:'tests',t:'Titre',d:'Description',h:'adresse',from:'date ISO avec décalage'} ; « from » = date et heure d'apparition (facultatif) ; cl:'TS1MCO1' = visible de cette classe seulement (facultatif ; l'enseignant voit tout) */
+{k:'tests',t:'Test de Business English 2 – Chapitre 1 · MCO 1',d:'Vocabulaire · lundi 4 janvier, 9 h – 9 h 45',h:'test.html?id=be2-ch1-mco1',cl:'TS1MCO1',from:'2027-01-04T08:55:00+01:00'},
+{k:'tests',t:'Test de Business English 2 – Chapitre 1 · MCO 2',d:'Vocabulaire · mardi 5 janvier, 14 h – 14 h 45',h:'test.html?id=be2-ch1-mco2',cl:'TS1MCO2',from:'2027-01-05T13:55:00+01:00'}
 ];
-const TS=TE.filter(x=>!x.from||Date.now()>=Date.parse(x.from));
+const aMoi=x=>{const u=window.LSA_USER;return !x.cl||(!!u&&(u.role==='prof'||u.classe===x.cl))};
+const visibles=()=>TE.filter(x=>aMoi(x)&&(!x.from||Date.now()>=Date.parse(x.from)));
+const TS=visibles();
 const GK=[
 {g:'Vidéos',k:'vid',t:'GB vs UK',h:'general-knowledge-mco.html#gb-uk'},
 {g:'Podcasts',k:'pod',t:'Fifty States',h:'general-knowledge-mco.html#fifty-states'},
@@ -236,7 +238,13 @@ o.innerHTML=r.length?r.map(row).join(''):'<p class="empty">Aucune ressource ne c
 function render(){const [v]=route();chrome(v);
 document.getElementById('view').innerHTML=(V[v]||V.home)()+foot;window.scrollTo(0,0);if(v==='recherche')search();if(!V[v]||v==='home')folds();
 const k=(location.pathname.split('/').pop()||'index').replace('.html','');const e=document.getElementById('visitCount');if(e)e.innerHTML='<img src="https://api.visitorbadge.io/api/visitors?path=lsa-mco-'+encodeURIComponent(k)+'&label=Visites&countColor=%23f5b60f&labelColor=%230f1a33&style=flat-square" alt="compteur de visites">';}
-addEventListener('hashchange',render);render();
+/* Tests visibles : recalculés à la connexion, à chaque changement d'onglet et toutes les 15 s (la fiche apparaît à l'heure sans recharger) */
+function majTests(){const n=visibles();if(n.length===TS.length&&n.every((x,i)=>x===TS[i]))return false;
+TS.splice(0,TS.length,...n);const g=ALL.filter(x=>x.ct!=='Tests'),j=g.findIndex(x=>x.ct==='General Knowledge');
+g.splice(j<0?g.length:j,0,...n.map(x=>({...x,ct:'Tests'})));ALL.splice(0,ALL.length,...g);return true}
+const rafraichir=()=>{if(majTests()&&route()[0]==='tests')render()};
+document.addEventListener('lsa-session',rafraichir);setInterval(rafraichir,15000);
+addEventListener('hashchange',()=>{majTests();render()});render();
 (function(){const t=document.getElementById('top');const f=()=>{const y=window.scrollY||0;t.classList.toggle('sm',y>(t.classList.contains('sm')?8:24))};addEventListener('scroll',f,{passive:true});f()})();
 </script>
 </body>

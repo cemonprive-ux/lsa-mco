@@ -46,3 +46,6 @@ rubrique et l'export Excel a une feuille « Temps par rubrique ».
 Les tests notés (vocabulaire, compréhension orale) des classes TS1MCO1 et TS1MCO2 ne créent plus de Worker ni de base : ce sont des données du
 Worker `lsa-mco-acces` (`worker-acces/tests.js`, console `/prof/tests`, page élève `test.html?id=…`). Voir `worker-acces/TESTS.md`.
 Ne jamais mettre de questions, réponses, codes ou listes d'étudiants dans ce dépôt public.
+
+Fiches de la rubrique Tests (`TE` dans `index.html`) : toujours indiquer `cl:'TS1MCO1'` ou `cl:'TS1MCO2'` pour que seuls les étudiants de cette classe
+voient la fiche (classe fournie par `auth-gate.js` dans `window.LSA_USER` ; l'enseignant voit tout), et `from` = 5 minutes avant le début.

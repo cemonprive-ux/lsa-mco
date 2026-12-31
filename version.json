@@ -1,4 +1,4 @@
 {
- "version": "2026-12-31.3",
- "note": "Rubrique Tests : chaque test apparaît 5 minutes avant son début."
+ "version": "2026-12-31.4",
+ "note": "Rubrique Tests : chacun voit les tests de sa classe."
 }
